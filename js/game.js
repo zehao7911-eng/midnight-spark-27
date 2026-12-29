@@ -43,7 +43,6 @@ const statSendoffEl = document.getElementById('stat-sendoff');
 const btnReplayEl = document.getElementById('btn-replay');
 const btnEncoreEl = document.getElementById('btn-encore');
 
-// Renderer setup
 const renderer = new THREE.WebGLRenderer({
   canvas: webglCanvas,
   antialias: !IS_MOBILE,
@@ -58,7 +57,6 @@ const audio = new HarborAudio();
 const harbor = new HarborScene(renderer, textures);
 const postFX = new HarborPostFX(renderer, 390, 844);
 
-// Declare adaptiveReduced BEFORE handleResize()!
 let adaptiveReduced = false;
 let stageW = 390;
 let stageH = 844;
@@ -83,8 +81,14 @@ window.addEventListener('resize', handleResize);
 handleResize();
 
 // =========================================================================
-// PERSISTENT BEST SHOW RECORD & 2027 PERSONALIZED FORTUNES
+// SHELL SPECIALTIES, PERSISTENT BEST RECORD & 2027 FORTUNES
 // =========================================================================
+const SHELL_SPECS = [
+  { type: 'willow', radius: 3.45, speed: 1.00 }, // GOLD: Cascading Willow
+  { type: 'heart',  radius: 4.15, speed: 0.96 }, // ROSE: Wide Heart Blast (+25% Splash!)
+  { type: 'ring',   radius: 3.25, speed: 1.75 }, // SKY:  Ultra-Fast Sniper Ring!
+];
+
 const STORAGE_KEY = 'midnight_spark_27_best_v1';
 const MEMORY_LABELS_2026 = [
   'LATE NIGHTS', 'BIG WINS', 'PLOT TWISTS', 'GOOD VIBES',
@@ -141,7 +145,9 @@ let lanternsLit = 0;
 let digitsBlasted = 0;
 let digitsSpawned = false;
 let sendoffBonusAwarded = false;
-let salvoCharge = 0; // 0 .. 100
+let comet1Spawned = false;
+let comet2Spawned = false;
+let salvoCharge = 0;
 let selectedPalette = 0;
 const palUsage = [0, 0, 0];
 
@@ -155,6 +161,11 @@ let chainBadgeTimer = 0;
 let hitstopTimer = 0;
 let flashAlpha = 0;
 let flashRgb = '255, 240, 180';
+
+// Hold-and-Sweep Rapid Aiming State
+let isHoldingSky = false;
+let holdSkyPos = null;
+let holdScreenPt = null;
 
 const pendingChains = [];
 const chainArcs = [];
@@ -221,12 +232,12 @@ function spawnWave() {
 
   const cx = (Math.random() - 0.5) * 7.0;
   const cy = 5.0 + Math.random() * 3.8;
-  const count = Math.random() < 0.55 ? 3 : 2;
+  const count = Math.random() < 0.58 ? 3 : 2;
   for (let i = 0; i < count; i++) {
     if (harbor.targets.length >= 9) break;
     const ox = (i - (count - 1) * 0.5) * (1.85 + Math.random() * 0.45);
     const oy = (Math.random() - 0.5) * 1.3;
-    const kind = (i === 1 && Math.random() < 0.34) ? 'star' : 'lantern';
+    const kind = (i === 1 && Math.random() < 0.36) ? 'star' : 'lantern';
     harbor.spawnTarget(kind, {
       x: THREE.MathUtils.clamp(cx + ox, -5.0, 5.0),
       y: THREE.MathUtils.clamp(cy + oy, 4.8, 11.4),
@@ -234,6 +245,19 @@ function spawnWave() {
       label: kind === 'star' ? '★ STAR' : MEMORY_LABELS_2026[Math.floor(Math.random() * MEMORY_LABELS_2026.length)],
     });
   }
+}
+
+function spawnGoldenComet(fromLeft = true) {
+  const dir = fromLeft ? 1 : -1;
+  harbor.spawnTarget('comet', {
+    x: fromLeft ? -5.6 : 5.6,
+    y: 9.8 + Math.random() * 1.4,
+    vx: dir * 2.75,
+    vy: -0.35,
+    label: '⚡ COMET!',
+  });
+  audio.playCometShimmer();
+  showToast('★ CATCH THE GOLDEN COMET! ★', 1.4);
 }
 
 function spawn2026Constellation() {
@@ -263,19 +287,23 @@ function startCountdown(firstTapSkyPos = null) {
   digitsBlasted = 0;
   digitsSpawned = false;
   sendoffBonusAwarded = false;
+  comet1Spawned = false;
+  comet2Spawned = false;
   salvoCharge = 25;
   timeLeft = MATCH_DURATION;
   lastWholeSec = Math.ceil(MATCH_DURATION);
-  spawnTimer = 1.4;
+  spawnTimer = 1.3;
   fireCooldown = 0;
   revealAge = 0;
+  isHoldingSky = false;
+  holdSkyPos = null;
   pendingChains.length = 0;
   chainArcs.length = 0;
   floatingPops.length = 0;
   palUsage[0] = 0; palUsage[1] = 0; palUsage[2] = 0;
 
   hudGoalPillEl.classList.remove('urgent');
-  goalTextEl.textContent = 'CHAIN LANTERNS FOR SALVO!';
+  goalTextEl.textContent = 'TAP OR SWEEP SKY TO CHAIN!';
   hudChainEl.classList.remove('show', 'pop');
   harbor.updateMarquee('2026', 'COUNTDOWN TO 2027', false);
 
@@ -287,7 +315,7 @@ function startCountdown(firstTapSkyPos = null) {
   audio.startShowMusic();
   setBodyState('play');
   updateHUD();
-  showToast('TAP SKY TO LAUNCH!', 1.3);
+  showToast('TAP OR DRAG SKY TO LAUNCH!', 1.3);
 
   if (firstTapSkyPos) {
     fireManualRocket(firstTapSkyPos);
@@ -297,7 +325,7 @@ function startCountdown(firstTapSkyPos = null) {
 // =========================================================================
 // SYMPATHETIC CHAIN-REACTION DETONATION ENGINE
 // =========================================================================
-function processBlastAt(worldPos, chainLevel = 1, blastRadius = 3.15, sourcePalette = selectedPalette) {
+function processBlastAt(worldPos, chainLevel = 1, blastRadius = 3.35, sourcePalette = selectedPalette) {
   let hitCount = 0;
   for (let i = 0; i < harbor.targets.length; i++) {
     const tg = harbor.targets[i];
@@ -333,22 +361,31 @@ function processBlastAt(worldPos, chainLevel = 1, blastRadius = 3.15, sourcePale
 
 function executeChainExplosion(item) {
   const isStar = item.kind === 'star';
+  const isComet = item.kind === 'comet';
   const isDigit = item.kind === 'digit2026';
-  const scale = isDigit ? 1.42 : (isStar ? 1.32 : Math.min(1.38, 1.0 + item.chainLevel * 0.08));
-  const shellType = isDigit ? 'willow' : (isStar ? 'double' : (item.chainLevel % 2 === 0 ? 'ring' : 'chrysanthemum'));
+  const scale = isComet ? 1.55 : (isDigit ? 1.42 : (isStar ? 1.32 : Math.min(1.40, 1.0 + item.chainLevel * 0.08)));
+  const shellType = isComet
+    ? 'willow'
+    : (isDigit ? 'willow' : (isStar ? 'double' : (item.chainLevel >= 4 ? 'heart' : (item.chainLevel % 2 === 0 ? 'ring' : 'chrysanthemum'))));
 
   harbor.explodeShell(item.pos, item.paletteIdx, shellType, scale);
-  if (isDigit) {
+  if (isComet) {
+    audio.playCometCatch();
+  } else if (isDigit) {
     audio.play2026DigitBlast(item.digitIdx);
   } else {
     audio.playFireworkBurst(item.chainLevel, isStar || item.chainLevel >= 4);
   }
 
-  const basePts = isDigit ? 800 : (isStar ? 500 : 250);
+  const basePts = isComet ? 1000 : (isDigit ? 800 : (isStar ? 500 : 250));
   const mult = Math.min(6, item.chainLevel);
   const gained = basePts * mult;
   score += gained;
-  if (isDigit) {
+
+  if (isComet) {
+    lanternsLit++;
+    salvoCharge = Math.min(100, salvoCharge + 55);
+  } else if (isDigit) {
     digitsBlasted++;
     salvoCharge = Math.min(100, salvoCharge + 28);
   } else {
@@ -361,19 +398,21 @@ function executeChainExplosion(item) {
     hudChainEl.classList.add('show', 'pop');
     chainBadgeTimer = 1.65;
   }
-  if (item.chainLevel >= 3 || isDigit || isStar) {
-    hitstopTimer = Math.max(hitstopTimer, isDigit ? 0.044 : 0.026);
-    triggerFlash(isDigit ? '255, 232, 148' : '255, 244, 210', isDigit ? 0.20 : 0.12);
+  if (item.chainLevel >= 3 || isDigit || isStar || isComet) {
+    hitstopTimer = Math.max(hitstopTimer, (isDigit || isComet) ? 0.048 : 0.026);
+    triggerFlash((isDigit || isComet) ? '255, 234, 152' : '255, 244, 210', (isDigit || isComet) ? 0.22 : 0.12);
   }
 
   const p = harbor.projectToScreen(item.pos);
   const px = THREE.MathUtils.clamp(p.nx * stageW, 68, stageW - 68);
   const py = THREE.MathUtils.clamp(p.ny * stageH, 120, stageH - 140);
-  const col = isDigit ? '#fff08e' : (isStar ? '#ffe478' : SHELL_PALETTES[item.paletteIdx % SHELL_PALETTES.length].core);
-  const title = isDigit
-    ? `BYE '${item.label}!`
-    : (item.chainLevel >= 3 ? `${item.chainLevel}x CHAIN!` : (isStar ? '★ STARBURST!' : item.label || 'SPARK!'));
-  floatingPops.push({ x: px, y: py, title, sub: `+${gained}`, color: col, life: 1.0, age: 0, scale: isDigit ? 1.24 : (isStar ? 1.15 : 1.0) });
+  const col = (isDigit || isComet) ? '#fff292' : (isStar ? '#ffe478' : SHELL_PALETTES[item.paletteIdx % SHELL_PALETTES.length].core);
+  const title = isComet
+    ? '⚡ COMET CATCH!'
+    : (isDigit
+        ? `BYE '${item.label}!`
+        : (item.chainLevel >= 3 ? `${item.chainLevel}x CHAIN!` : (isStar ? '★ STARBURST!' : item.label || 'SPARK!')));
+  floatingPops.push({ x: px, y: py, title, sub: `+${gained}`, color: col, life: 1.0, age: 0, scale: (isDigit || isComet) ? 1.26 : (isStar ? 1.15 : 1.0) });
 
   if (digitsBlasted >= 4 && !sendoffBonusAwarded) {
     sendoffBonusAwarded = true;
@@ -382,27 +421,28 @@ function executeChainExplosion(item) {
     goalTextEl.textContent = '2026 SENT OFF! +2,027!';
     showToast('★ 2026 SENT OFF! +2,027 ★', 1.6);
     triggerFlash('255, 238, 156', 0.24);
-    harbor.explodeShell(new THREE.Vector3(-3.8, 11.4, -9.5), 0, 'willow', 1.20);
-    harbor.explodeShell(new THREE.Vector3(3.8, 11.4, -9.5), 1, 'willow', 1.20);
+    harbor.explodeShell(new THREE.Vector3(-3.8, 11.4, -9.5), 0, 'willow', 1.22);
+    harbor.explodeShell(new THREE.Vector3(3.8, 11.4, -9.5), 1, 'heart', 1.20);
   }
 
   updateHUD();
 
-  const nextRadius = isStar ? 4.3 : (isDigit ? 3.8 : 3.4);
+  const nextRadius = isComet ? 4.8 : (isStar ? 4.3 : (isDigit ? 3.8 : 3.45));
   processBlastAt(item.pos, item.chainLevel, nextRadius, item.paletteIdx);
 }
 
 function fireManualRocket(skyPos) {
   if (fireCooldown > 0) return;
-  fireCooldown = 0.16;
+  fireCooldown = 0.18;
 
-  palUsage[selectedPalette]++;
+  const pal = selectedPalette;
+  const spec = SHELL_SPECS[pal];
+  palUsage[pal]++;
+
   const p = harbor.projectToScreen(skyPos);
-  targetReticles.push({ x: p.nx * stageW, y: p.ny * stageH, color: SHELL_PALETTES[selectedPalette].outer, life: 1.0 });
+  targetReticles.push({ x: p.nx * stageW, y: p.ny * stageH, color: SHELL_PALETTES[pal].outer, life: 1.0 });
 
   audio.playMortarLaunch(false);
-  const pal = selectedPalette;
-  const shellTypes = ['willow', 'double', 'ring'];
   harbor.launchRocketTo(
     skyPos,
     pal,
@@ -411,9 +451,10 @@ function fireManualRocket(skyPos) {
       score += 60;
       audio.playFireworkBurst(1, false);
       updateHUD();
-      processBlastAt(detPos, 1, 3.25, pal);
+      processBlastAt(detPos, 1, spec.radius, pal);
     },
-    shellTypes[pal]
+    spec.type,
+    spec.speed
   );
 }
 
@@ -440,9 +481,10 @@ function fireTripleSalvo() {
         score += 120;
         audio.playFireworkBurst(2 + idx, true);
         updateHUD();
-        processBlastAt(detPos, 2, 4.1, pal);
+        processBlastAt(detPos, 2, 4.2, pal);
       },
-      idx === 1 ? 'willow' : 'double'
+      idx === 1 ? 'willow' : (idx === 0 ? 'heart' : 'double'),
+      1.15
     );
   });
 }
@@ -452,6 +494,8 @@ function triggerMidnight2027() {
   harbor.clearAllTargets();
   pendingChains.length = 0;
   toastTimer = 0;
+  isHoldingSky = false;
+  holdSkyPos = null;
   phaseToastEl.classList.remove('show');
   revealAge = 0;
 
@@ -473,6 +517,8 @@ function triggerMidnight2027() {
   statChainEl.textContent = `${Math.max(1, maxChain)}x`;
   statSendoffEl.textContent = digitsBlasted >= 4 ? '4/4 ★' : `${digitsBlasted}/4`;
 
+  // Synchronized 3-Cannon Recoil Kick + Giant 3D "2027" Sky-Writing Firework!
+  harbor.mortars.forEach((m) => { m.recoil = 1.0; m.aimPitch = -0.58; });
   harbor.updateMarquee('2027', '★ HAPPY NEW YEAR ★', true);
   harbor.explode2027SkyBanner();
   audio.playMidnight2027Finale();
@@ -484,46 +530,73 @@ function triggerMidnight2027() {
 
 function fireEncoreBurst() {
   const x = (Math.random() - 0.5) * 7.6;
-  const y = 7.4 + Math.random() * 4.4;
+  const y = 7.4 + Math.random() * 4.0;
   const pal = Math.floor(Math.random() * SHELL_PALETTES.length);
+  const types = ['willow', 'heart', 'double', 'ring'];
   audio.playMortarLaunch(true);
   harbor.launchRocketTo(
     new THREE.Vector3(x, y, -9.5),
     pal,
     null,
     () => audio.playFireworkBurst(4, true),
-    Math.random() < 0.5 ? 'willow' : 'double'
+    types[Math.floor(Math.random() * types.length)],
+    1.1
   );
 }
 
 // =========================================================================
-// INPUT HANDLERS
+// INPUT HANDLERS (Zero-Latency Tap + Hold-and-Sweep Rapid Barrage!)
 // =========================================================================
 function stageNormalizedCoords(e) {
   const rect = stageEl.getBoundingClientRect();
   return {
+    x: e.clientX - rect.left,
+    y: e.clientY - rect.top,
     nx: THREE.MathUtils.clamp((e.clientX - rect.left) / rect.width, 0.04, 0.96),
     ny: THREE.MathUtils.clamp((e.clientY - rect.top) / rect.height, 0.06, 0.86),
   };
 }
 
 webglCanvas.addEventListener('pointerdown', (e) => {
-  const { nx, ny } = stageNormalizedCoords(e);
-  const skyPos = harbor.screenToSkyPoint(nx, ny);
+  const pt = stageNormalizedCoords(e);
+  const skyPos = harbor.screenToSkyPoint(pt.nx, pt.ny);
   if (state === 'ready') {
     startCountdown(skyPos);
     return;
   }
   if (state === 'play') {
+    isHoldingSky = true;
+    holdSkyPos = skyPos;
+    holdScreenPt = { x: pt.x, y: pt.y };
     fireManualRocket(skyPos);
     return;
   }
   if (state === 'reveal') {
     audio.playMortarLaunch(false);
     const pal = Math.floor(Math.random() * SHELL_PALETTES.length);
-    harbor.launchRocketTo(skyPos, pal, null, () => audio.playFireworkBurst(3, true));
+    const types = ['willow', 'heart', 'double', 'ring'];
+    harbor.launchRocketTo(skyPos, pal, null, () => audio.playFireworkBurst(3, true), types[pal % types.length]);
   }
 });
+
+webglCanvas.addEventListener('pointermove', (e) => {
+  if (!isHoldingSky || state !== 'play') return;
+  const pt = stageNormalizedCoords(e);
+  holdSkyPos = harbor.screenToSkyPoint(pt.nx, pt.ny);
+  holdScreenPt = { x: pt.x, y: pt.y };
+  if (fireCooldown <= 0) {
+    fireManualRocket(holdSkyPos);
+  }
+});
+
+const endHold = () => {
+  isHoldingSky = false;
+  holdSkyPos = null;
+  holdScreenPt = null;
+};
+webglCanvas.addEventListener('pointerup', endHold);
+webglCanvas.addEventListener('pointercancel', endHold);
+webglCanvas.addEventListener('pointerleave', endHold);
 
 btnStartEl.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -572,7 +645,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 // =========================================================================
-// 2D RETINA OVERLAYS (2026 Digit Glyphs, Lantern Labels, Chain Arcs & 2027 Crest)
+// 2D RETINA OVERLAYS (Aim Arc, 2026 Glyphs, Comet Tags, Chain Arcs & 2027 Header)
 // =========================================================================
 function draw2DFX(dt, elapsedSec) {
   fxCtx.clearRect(0, 0, stageW, stageH);
@@ -583,7 +656,36 @@ function draw2DFX(dt, elapsedSec) {
     flashAlpha = Math.max(0, flashAlpha - dt * 1.4);
   }
 
-  // 1. Crisp Projected Retina Badges on 3D Targets ("2" "0" "2" "6" Digits + Lantern Memory Tags!)
+  // 0. Delicate Golden Ballistic Aiming Arc while holding/sweeping sky!
+  if (state === 'play' && isHoldingSky && holdSkyPos && holdScreenPt) {
+    const mIdx = harbor.getNearestMortarIndex(holdSkyPos.x);
+    const mScreen = harbor.projectToScreen(harbor.getMortarMuzzleWorld(mIdx));
+    const sx = mScreen.nx * stageW;
+    const sy = mScreen.ny * stageH;
+    const tx = holdScreenPt.x;
+    const ty = holdScreenPt.y;
+    const col = SHELL_PALETTES[selectedPalette].outer;
+
+    fxCtx.save();
+    fxCtx.strokeStyle = col;
+    fxCtx.globalAlpha = 0.55;
+    fxCtx.lineWidth = 2.0;
+    fxCtx.setLineDash([6, 8]);
+    fxCtx.lineDashOffset = -elapsedSec * 65;
+    fxCtx.beginPath();
+    fxCtx.moveTo(sx, sy);
+    fxCtx.quadraticCurveTo((sx + tx) * 0.5, Math.min(sy, ty) - 48, tx, ty);
+    fxCtx.stroke();
+    fxCtx.setLineDash([]);
+
+    fxCtx.globalAlpha = 0.85;
+    fxCtx.beginPath();
+    fxCtx.arc(tx, ty, 12, 0, Math.PI * 2);
+    fxCtx.stroke();
+    fxCtx.restore();
+  }
+
+  // 1. Crisp Projected Retina Badges on 3D Targets ("2" "0" "2" "6", Comets & Lantern Tags!)
   if (state === 'play' || state === 'ready') {
     fxCtx.save();
     for (let i = 0; i < harbor.targets.length; i++) {
@@ -613,14 +715,14 @@ function draw2DFX(dt, elapsedSec) {
         fxCtx.fillText('TAP!', 0, 29);
         fxCtx.restore();
       } else if (tg.label && state === 'play') {
-        fxCtx.font = '800 9.5px "Segoe UI", system-ui, sans-serif';
+        fxCtx.font = tg.kind === 'comet' ? '900 11px "Segoe UI", system-ui, sans-serif' : '800 9.5px "Segoe UI", system-ui, sans-serif';
         fxCtx.textAlign = 'center';
         fxCtx.textBaseline = 'middle';
-        fxCtx.strokeStyle = 'rgba(8, 16, 38, 0.88)';
-        fxCtx.lineWidth = 3.2;
-        const yOff = tg.kind === 'star' ? 28 : 26;
+        fxCtx.strokeStyle = 'rgba(8, 16, 38, 0.90)';
+        fxCtx.lineWidth = 3.4;
+        const yOff = tg.kind === 'star' || tg.kind === 'comet' ? 28 : 26;
         fxCtx.strokeText(tg.label, sx, sy + yOff);
-        fxCtx.fillStyle = tg.kind === 'star' ? '#ffea86' : '#ffe8c2';
+        fxCtx.fillStyle = tg.kind === 'comet' ? '#fff48a' : (tg.kind === 'star' ? '#ffea86' : '#ffe8c2');
         fxCtx.fillText(tg.label, sx, sy + yOff);
       }
     }
@@ -636,14 +738,14 @@ function draw2DFX(dt, elapsedSec) {
     fxCtx.save();
     fxCtx.globalAlpha = r.life * 0.85;
     fxCtx.strokeStyle = r.color;
-    fxCtx.lineWidth = 2.4;
+    fxCtx.lineWidth = 2.2;
     fxCtx.beginPath();
     fxCtx.arc(r.x, r.y, rad, 0, Math.PI * 2);
     fxCtx.stroke();
     fxCtx.restore();
   }
 
-  // 3. Glowing Sympathetic Chain-Reaction Lightning Arcs connecting chained Lanterns!
+  // 3. Glowing Sympathetic Chain-Reaction Lightning Arcs connecting chained Lanterns
   for (let i = chainArcs.length - 1; i >= 0; i--) {
     const a = chainArcs[i];
     a.life -= dt * 2.6;
@@ -698,7 +800,7 @@ function draw2DFX(dt, elapsedSec) {
     fxCtx.restore();
   }
 
-  // 5. Giant Subtle Transparent Countdown Watermark during Final 5 Seconds (5 · 4 · 3 · 2 · 1)!
+  // 5. Giant Subtle Transparent Countdown Watermark during Final 5 Seconds
   if (state === 'play' && timeLeft > 0 && timeLeft <= 5.05) {
     const sec = Math.ceil(timeLeft);
     const frac = timeLeft - Math.floor(timeLeft);
@@ -715,7 +817,7 @@ function draw2DFX(dt, elapsedSec) {
     fxCtx.restore();
   }
 
-  // 6. Radiant "★ HAPPY NEW YEAR ★" Golden Sky Header cleanly ABOVE the 3D "2 0 2 7" sky-writing firework!
+  // 6. Radiant "★ HAPPY NEW YEAR ★" Header cleanly ABOVE the 3D "2 0 2 7" sky-writing firework!
   if (state === 'reveal') {
     const p27 = harbor.projectToScreen(new THREE.Vector3(0, 12.6, -9.5));
     const rx = p27.nx * stageW;
@@ -781,10 +883,10 @@ function tick(now) {
   if (state === 'ready') {
     ambientTimer -= dt;
     if (ambientTimer <= 0) {
-      ambientTimer = 2.6 + Math.random() * 1.4;
+      ambientTimer = 2.4 + Math.random() * 1.2;
       const ax = (Math.random() - 0.5) * 7.8;
       const ay = 8.4 + Math.random() * 3.8;
-      harbor.explodeShell(new THREE.Vector3(ax, ay, -9.5), Math.floor(Math.random() * 3), 'willow', 0.82);
+      harbor.explodeShell(new THREE.Vector3(ax, ay, -9.5), Math.floor(Math.random() * 3), Math.random() < 0.5 ? 'willow' : 'heart', 0.85);
     }
     if (harbor.targets.length < 3) {
       harbor.spawnTarget('lantern', {
@@ -799,9 +901,20 @@ function tick(now) {
     hype = THREE.MathUtils.clamp((salvoCharge / 100) * 0.6 + (timeLeft <= 10 ? 0.45 : 0), 0, 1);
     audio.updateMusic(dt, hype, timeLeft <= 10);
 
+    if (isHoldingSky && holdSkyPos && fireCooldown <= 0) {
+      fireManualRocket(holdSkyPos);
+    }
+
     if (wholeSec < lastWholeSec) {
       lastWholeSec = wholeSec;
       updateHUD();
+      if (wholeSec === 23 && !comet1Spawned) {
+        comet1Spawned = true;
+        spawnGoldenComet(true);
+      } else if (wholeSec === 15 && !comet2Spawned) {
+        comet2Spawned = true;
+        spawnGoldenComet(false);
+      }
       if (wholeSec === 10) {
         spawn2026Constellation();
       }
@@ -813,7 +926,7 @@ function tick(now) {
 
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
-      spawnTimer = timeLeft <= 10 ? 2.4 : 2.1;
+      spawnTimer = timeLeft <= 10 ? 2.4 : 2.0;
       spawnWave();
     }
 
@@ -834,10 +947,11 @@ function tick(now) {
     encoreTimer -= dt;
     if (encoreTimer <= 0) {
       encoreTimer = 2.4 + Math.random() * 1.2;
+      const types = ['willow', 'heart', 'double', 'ring'];
       harbor.explodeShell(
-        new THREE.Vector3((Math.random() - 0.5) * 7.8, 7.6 + Math.random() * 2.2, -9.5),
+        new THREE.Vector3((Math.random() - 0.5) * 7.8, 7.4 + Math.random() * 2.0, -9.5),
         Math.floor(Math.random() * SHELL_PALETTES.length),
-        Math.random() < 0.5 ? 'willow' : 'double',
+        types[Math.floor(Math.random() * types.length)],
         0.95
       );
     }
@@ -849,7 +963,7 @@ function tick(now) {
     visualDt = dt * 0.14;
   }
 
-  harbor.update(visualDt, elapsedSec, hype, state === 'reveal');
+  harbor.update(visualDt, elapsedSec, hype, state === 'reveal', state === 'play' && salvoCharge >= 100);
   const fever = state === 'reveal' ? 0.25 : THREE.MathUtils.clamp((salvoCharge - 55) / 45, 0, 1) * 0.5;
   postFX.render(harbor.scene, harbor.camera, fever, adaptiveReduced);
   draw2DFX(dt, elapsedSec);
