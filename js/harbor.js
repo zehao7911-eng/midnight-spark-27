@@ -1,43 +1,19 @@
 import * as THREE from '../vendor/three.module.min.js';
 
-// Jewel-tone New Year's Eve Champagne Gala Firework Palettes (NEVER harsh cyber neon!)
+// Jewel-tone New Year's Eve Champagne Gala Firework Palettes
 export const SHELL_PALETTES = [
-  { name: 'gold',     core: '#fff7d4', outer: '#ffbe3d', accent: '#ff7d38' },
-  { name: 'rose',     core: '#ffe4ef', outer: '#ff5288', accent: '#ffd472' },
-  { name: 'sapphire', core: '#e0f8ff', outer: '#44c8ff', accent: '#a488ff' },
-  { name: 'emerald',  core: '#e2ffef', outer: '#3ce0a0', accent: '#ffe47a' },
-  { name: 'coral',    core: '#fff0dd', outer: '#ff6e48', accent: '#ffe878' },
+  { name: 'gold',     core: '#fff9dc', outer: '#ffc23c', accent: '#ff7d38' },
+  { name: 'rose',     core: '#ffe6f0', outer: '#ff4e88', accent: '#ffd672' },
+  { name: 'sapphire', core: '#e2faff', outer: '#3ecaff', accent: '#a88cff' },
+  { name: 'emerald',  core: '#e4fff0', outer: '#3ce2a2', accent: '#ffe67a' },
+  { name: 'coral',    core: '#fff2de', outer: '#ff6e48', accent: '#ffea7a' },
 ];
 
 // Crisp Pixel-Dot Matrix for Giant 3D "2 0 2 7" Midnight Sky Firework Finale!
 const DIGIT_PATTERNS = {
-  '2': [
-    '01110',
-    '10001',
-    '00001',
-    '00110',
-    '01000',
-    '10000',
-    '11111',
-  ],
-  '0': [
-    '01110',
-    '10001',
-    '10011',
-    '10101',
-    '11001',
-    '10001',
-    '01110',
-  ],
-  '7': [
-    '11111',
-    '00001',
-    '00010',
-    '00100',
-    '01000',
-    '01000',
-    '01000',
-  ],
+  '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
+  '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+  '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
 };
 
 function createLanternGeometry() {
@@ -49,7 +25,27 @@ function createLanternGeometry() {
     new THREE.Vector2(0.26, 0.36),
     new THREE.Vector2(0.001, 0.40),
   ];
-  return new THREE.LatheGeometry(pts, 12);
+  return new THREE.LatheGeometry(pts, 14);
+}
+
+function createMortarBarrelGeometry() {
+  // Sculpted Art-Deco ceremonial flared brass festival mortar cannon profile!
+  const pts = [
+    new THREE.Vector2(0.001, 0.00),
+    new THREE.Vector2(0.27, 0.00),
+    new THREE.Vector2(0.29, 0.08), // breech ring
+    new THREE.Vector2(0.26, 0.16),
+    new THREE.Vector2(0.24, 0.42),
+    new THREE.Vector2(0.255, 0.48), // mid-band molding
+    new THREE.Vector2(0.23, 0.54),
+    new THREE.Vector2(0.205, 0.90),
+    new THREE.Vector2(0.255, 1.00), // flared ceremonial bell muzzle!
+    new THREE.Vector2(0.26, 1.06),
+    new THREE.Vector2(0.20, 1.07),
+    new THREE.Vector2(0.16, 0.94),
+    new THREE.Vector2(0.001, 0.88),
+  ];
+  return new THREE.LatheGeometry(pts, 24);
 }
 
 function createStarGeometry(outerR = 0.44, innerR = 0.20) {
@@ -75,17 +71,14 @@ function createStarGeometry(outerR = 0.44, innerR = 0.20) {
 }
 
 function createCrescentMoonGeometry(radius = 0.92) {
-  // Classic slender sculpted crescent moon (exact circle-circle intersection!)
   const s = new THREE.Shape();
   const ox = radius * 0.44;
   const ir = radius * 0.92;
-  // Intersection x of x^2 + y^2 = R^2 and (x - ox)^2 + y^2 = ir^2:
   const ix = (radius * radius - ir * ir + ox * ox) / (2 * ox);
   const iy = Math.sqrt(Math.max(0.01, radius * radius - ix * ix));
   const outerTop = Math.atan2(iy, ix);
   const outerBot = -outerTop;
 
-  // Sweep counter-clockwise around the LEFT outer rim from outerTop to 2*PI + outerBot
   const segs = 28;
   for (let i = 0; i <= segs; i++) {
     const a = THREE.MathUtils.lerp(outerTop, Math.PI * 2 + outerBot, i / segs);
@@ -94,10 +87,8 @@ function createCrescentMoonGeometry(radius = 0.92) {
     if (i === 0) s.moveTo(x, y);
     else s.lineTo(x, y);
   }
-  // Sweep back along the inner circle arc from bottom intersection up to top intersection
   const innerBot = Math.atan2(-iy, ix - ox);
   const innerTop = Math.atan2(iy, ix - ox);
-  // Go clockwise through PI (left side of inner circle): from (2*PI + innerBot) down to innerTop!
   const bStart = innerBot < 0 ? innerBot + Math.PI * 2 : innerBot;
   for (let i = 1; i < segs; i++) {
     const a = THREE.MathUtils.lerp(bStart, innerTop, i / segs);
@@ -108,7 +99,7 @@ function createCrescentMoonGeometry(radius = 0.92) {
 }
 
 function createHarborWaterMaterial() {
-  // Purpose-built Shimmering Midnight-Sapphire Harbor Water Shader with dancing city & bridge light reflections!
+  // Deep Velvety Midnight-Sapphire Mirror Water with Sharp Broken Golden Reflection Ripples!
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
@@ -136,45 +127,42 @@ function createHarborWaterMaterial() {
       varying vec2 vUv;
       varying vec3 vWorldPos;
 
-      float hash(vec2 p) {
-        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-      }
-
       void main() {
-        // Depth gradient from near dark-velvet sapphire pier water to horizon deep indigo-plum!
+        // Deep rich luxury midnight-sapphire water (high contrast so fireworks & golden reflections gleam!)
         float distNorm = clamp((vWorldPos.z + 24.0) / 30.0, 0.0, 1.0);
-        vec3 deepNear = vec3(0.024, 0.058, 0.145);
-        vec3 deepMid  = vec3(0.045, 0.105, 0.245);
-        vec3 horizon  = vec3(0.115, 0.145, 0.300);
+        vec3 deepNear = vec3(0.012, 0.032, 0.088);
+        vec3 deepMid  = vec3(0.022, 0.056, 0.145);
+        vec3 horizon  = vec3(0.068, 0.092, 0.210);
         vec3 col = mix(horizon, mix(deepMid, deepNear, distNorm), smoothstep(0.0, 0.85, distNorm));
 
-        // Dual animated water ripple waves
+        // Crisp multi-frequency horizontal water ripple wavelets
         float wx = vWorldPos.x;
         float wz = vWorldPos.z;
-        float wave1 = sin(wx * 2.4 + wz * 3.8 + uTime * 2.2) * 0.5 + 0.5;
-        float wave2 = sin(wx * 4.6 - wz * 5.2 - uTime * 1.7) * 0.5 + 0.5;
-        float ripple = wave1 * 0.6 + wave2 * 0.4;
+        float wave1 = sin(wx * 2.2 + wz * 5.4 + uTime * 2.3) * 0.5 + 0.5;
+        float wave2 = sin(wx * 5.2 - wz * 7.8 - uTime * 1.9) * 0.5 + 0.5;
+        float wave3 = sin(wz * 13.5 + sin(wx * 2.0 + uTime) * 1.8 - uTime * 2.6) * 0.5 + 0.5;
+        float ripple = wave1 * 0.45 + wave2 * 0.35 + wave3 * 0.20;
+        float glint = smoothstep(0.56, 0.94, ripple);
 
-        // Subtle cool moonlight wave crests
-        col += vec3(0.05, 0.10, 0.20) * pow(ripple, 3.0) * 0.7;
+        // Subtle cool moonlit silver wave crests
+        col += vec3(0.04, 0.09, 0.19) * glint * 0.85;
 
-        // Dancing warm golden city skyline & suspension bridge light reflection ribbons!
-        float cityBands = pow(sin(wx * 1.35 + sin(wz * 1.8 + uTime * 1.6) * 0.65) * 0.5 + 0.5, 4.0);
-        float cityBands2 = pow(sin(wx * 2.6 - 0.8 + sin(wz * 2.5 - uTime * 2.0) * 0.55) * 0.5 + 0.5, 5.0);
-        float horizonMask = smoothstep(0.75, 0.04, distNorm);
-        float shimmer = smoothstep(0.35, 0.92, ripple);
-        col += vec3(0.95, 0.68, 0.34) * (cityBands * 0.42 + cityBands2 * 0.32) * horizonMask * (0.45 + shimmer * 0.85) * (0.85 + uHype * 0.45);
+        // Sharp broken golden city skyline & Ferris wheel reflection columns dancing on the bay!
+        float cityBands = pow(sin(wx * 1.45 + sin(wz * 2.4 + uTime * 1.5) * 0.45) * 0.5 + 0.5, 5.0);
+        float cityBands2 = pow(sin(wx * 2.85 - 0.9 + sin(wz * 3.1 - uTime * 1.8) * 0.42) * 0.5 + 0.5, 6.0);
+        float horizonMask = smoothstep(0.72, 0.02, distNorm);
+        col += vec3(1.0, 0.72, 0.32) * (cityBands * 0.50 + cityBands2 * 0.42) * horizonMask * (0.28 + glint * 1.35) * (0.85 + uHype * 0.45);
 
-        // Warm golden reflection directly beneath the central 2026/2027 Harbor Barge (x ~ 0, z ~ -5.8)!
-        float bargeDist = length(vec2(wx * 0.36, (wz + 3.8) * 0.42));
-        float bargeRefl = exp(-bargeDist * bargeDist * 0.85) * (0.45 + shimmer * 0.55);
-        col += vec3(1.0, 0.78, 0.38) * bargeRefl * 0.42;
+        // Warm amber reflection directly below the central 2026/2027 Barge Marquee
+        float bargeDist = length(vec2(wx * 0.42, (wz + 3.6) * 0.50));
+        float bargeRefl = exp(-bargeDist * bargeDist * 1.05) * (0.30 + glint * 0.95);
+        col += vec3(1.0, 0.78, 0.36) * bargeRefl * 0.55;
 
-        // Live dynamic firework color reflection pool dancing across the ripples!
+        // Live dynamic firework reflection dancing across the dark water ripples!
         float fx = (uFlashX - 0.5) * 14.0;
-        float fDist = length(vec2((wx - fx) * 0.24, (wz + 9.0) * 0.16));
-        float fRefl = exp(-fDist * fDist * 0.9) * uFlash * (0.40 + shimmer * 0.85);
-        col += uFlashColor * fRefl * 0.85;
+        float fDist = length(vec2((wx - fx) * 0.25, (wz + 9.2) * 0.17));
+        float fRefl = exp(-fDist * fDist * 0.95) * uFlash * (0.28 + glint * 1.25);
+        col += uFlashColor * fRefl * 0.95;
 
         gl_FragColor = vec4(col, 1.0);
       }
@@ -187,43 +175,44 @@ export class HarborScene {
     this.renderer = renderer;
     this.textures = textures;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#0c1736');
-    this.scene.fog = new THREE.FogExp2('#152042', 0.0115);
+    this.scene.background = new THREE.Color('#070f28');
+    this.scene.fog = new THREE.FogExp2('#0e1838', 0.0105);
     this.scene.environment = textures.envMap;
 
     // 9:16 Portrait Waterfront Vista looking across the Bay up into the vast Midnight Sky!
     this.baseFov = 48;
     this.camera = new THREE.PerspectiveCamera(this.baseFov, 390 / 844, 0.1, 120);
-    this.baseCamPos = new THREE.Vector3(0, 3.65, 12.2);
-    this.baseLookAt = new THREE.Vector3(0, 4.45, -10.0);
+    this.baseCamPos = new THREE.Vector3(0, 3.60, 12.1);
+    this.baseLookAt = new THREE.Vector3(0, 4.40, -10.0);
     this.camera.position.copy(this.baseCamPos);
     this.camera.lookAt(this.baseLookAt);
 
-    // Interactive Target Plane in the Sky (z = -9.5)
     this.skyPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 9.5);
     this.raycaster = new THREE.Raycaster();
 
     // Dynamic State
     this.hype = 0;
+    this.salvoReady = false;
     this.isMidnight = false;
     this.shakeTime = 0;
     this.shakeAmp = 0;
     this.fovPunch = 0;
     this.fireworkFlash = 0;
 
-    // Scene Entities
+    // Entities
     this.mortars = [];
     this.rockets = [];
-    this.targets = []; // Floating sky lanterns, star clusters & 2026 finale orbs!
+    this.targets = [];
     this.ferries = [];
     this.skylineMats = [];
     this.bridgeBulbs = [];
     this.stringBulbs = [];
+    this.ferrisLights = [];
     this.waterReflections = [];
     this.shockRings = [];
 
-    // High-Capacity Volumetric 3D Firework Particle Pool (900 glowing sparks!)
-    this.maxSparks = 950;
+    // High-Capacity Volumetric 3D Firework Sparks + 3D Velocity Motion-Streak Ribbons!
+    this.maxSparks = 960;
     this.sparks = [];
     this.sparkCursor = 0;
 
@@ -232,6 +221,7 @@ export class HarborScene {
     this._buildSkyBackdrop();
     this._buildHarborWater();
     this._buildSuspensionBridgeAndSkyline();
+    this._buildHarborFerrisWheel();
     this._buildSightseeingFerries();
     this._buildMarqueeBarge();
     this._buildWaterfrontPierAndMortars();
@@ -244,53 +234,54 @@ export class HarborScene {
       sky: new THREE.MeshBasicMaterial({ map: t.skyBackdrop, depthWrite: false, fog: false }),
       water: createHarborWaterMaterial(),
       pierWood: new THREE.MeshStandardMaterial({ map: t.pierWood, roughness: 0.72, metalness: 0.04 }),
-      walnut: new THREE.MeshStandardMaterial({ color: '#382014', roughness: 0.56, metalness: 0.08 }),
+      walnut: new THREE.MeshStandardMaterial({ color: '#382014', roughness: 0.54, metalness: 0.08 }),
       brass: new THREE.MeshPhysicalMaterial({
         color: '#f5c962',
-        roughness: 0.22,
-        metalness: 0.94,
-        clearcoat: 0.55,
+        roughness: 0.20,
+        metalness: 0.95,
+        clearcoat: 0.62,
       }),
-      steelBridge: new THREE.MeshStandardMaterial({ color: '#263858', roughness: 0.42, metalness: 0.72 }),
+      steelBridge: new THREE.MeshStandardMaterial({ color: '#223352', roughness: 0.42, metalness: 0.72 }),
       goldBulb: new THREE.MeshBasicMaterial({ color: '#ffec9c' }),
       rubyBeacon: new THREE.MeshBasicMaterial({ color: '#ff4852' }),
-      bargeHull: new THREE.MeshStandardMaterial({ color: '#1b2c42', roughness: 0.55, metalness: 0.28 }),
+      bargeHull: new THREE.MeshStandardMaterial({ color: '#182840', roughness: 0.52, metalness: 0.30 }),
       marquee: new THREE.MeshStandardMaterial({
         map: t.marquee.tex,
         emissiveMap: t.marquee.tex,
         emissive: '#ffeed2',
-        emissiveIntensity: 0.78,
-        roughness: 0.32,
+        emissiveIntensity: 0.82,
+        roughness: 0.30,
       }),
       lanternGold: new THREE.MeshStandardMaterial({
         map: t.lanternGold,
         emissiveMap: t.lanternGold,
         emissive: '#ffaa44',
-        emissiveIntensity: 0.85,
-        roughness: 0.65,
+        emissiveIntensity: 0.88,
+        roughness: 0.62,
       }),
       lanternRose: new THREE.MeshStandardMaterial({
         map: t.lanternRose,
         emissiveMap: t.lanternRose,
         emissive: '#ff5c8a',
-        emissiveIntensity: 0.85,
-        roughness: 0.65,
+        emissiveIntensity: 0.88,
+        roughness: 0.62,
       }),
       lanternCyan: new THREE.MeshStandardMaterial({
         map: t.lanternCyan,
         emissiveMap: t.lanternCyan,
         emissive: '#44d6ff',
-        emissiveIntensity: 0.85,
-        roughness: 0.65,
+        emissiveIntensity: 0.88,
+        roughness: 0.62,
       }),
       starGold: new THREE.MeshPhysicalMaterial({
         color: '#fff08e',
         emissive: '#ffba28',
-        emissiveIntensity: 0.92,
+        emissiveIntensity: 0.95,
         roughness: 0.14,
         metalness: 0.92,
         clearcoat: 0.9,
       }),
+      cometCore: new THREE.MeshBasicMaterial({ color: '#fffce2' }),
       digitOrb: new THREE.MeshPhysicalMaterial({
         color: '#ffe078',
         emissive: '#ff8a28',
@@ -310,26 +301,24 @@ export class HarborScene {
         map: bTex,
         emissiveMap: bTex,
         emissive: '#ffdc9c',
-        emissiveIntensity: 0.62,
+        emissiveIntensity: 0.68,
         roughness: 0.72,
       }));
     });
   }
 
   _initLighting() {
-    const hemi = new THREE.HemisphereLight('#92b6f0', '#241c2c', 0.88);
+    const hemi = new THREE.HemisphereLight('#8cb2f0', '#1a1628', 0.86);
     this.scene.add(hemi);
 
-    // Moonlit rim & warm horizon glow
     const moon = new THREE.DirectionalLight('#b8d4ff', 1.15);
-    moon.position.set(8, 16, 10);
+    moon.position.set(-8, 16, 10);
     this.scene.add(moon);
 
-    const pierWarm = new THREE.PointLight('#ffbe66', 2.6, 16, 1.3);
+    const pierWarm = new THREE.PointLight('#ffbe66', 2.8, 16, 1.3);
     pierWarm.position.set(0, 4.2, 8.2);
     this.scene.add(pierWarm);
 
-    // Dynamic Firework Flash Light that illuminates the entire Harbor Water, Bridge & Pier on every explosion!
     this.fireworkLight = new THREE.PointLight('#ffdf88', 0, 48, 1.2);
     this.fireworkLight.position.set(0, 8, -9);
     this.scene.add(this.fireworkLight);
@@ -340,23 +329,23 @@ export class HarborScene {
     sky.position.set(0, 14, -36);
     this.scene.add(sky);
 
-    // True Sculpted Glowing Crescent Moon + Soft Warm Halo (zero dark occluding disc!)
+    // Slender Sculpted Glowing Crescent Moon perched high in upper-left zenith (100% clear of 2027!)
     const moonGrp = new THREE.Group();
-    moonGrp.position.set(5.2, 15.6, -32);
+    moonGrp.position.set(-5.6, 18.4, -32);
     const moonMesh = new THREE.Mesh(
-      createCrescentMoonGeometry(1.05),
-      new THREE.MeshBasicMaterial({ color: '#fff6d8', fog: false })
+      createCrescentMoonGeometry(0.96),
+      new THREE.MeshBasicMaterial({ color: '#fff7dc', fog: false })
     );
-    moonMesh.rotation.z = 0.25;
+    moonMesh.rotation.z = -0.28;
     moonGrp.add(moonMesh);
 
     const moonHalo = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.4, 4.4),
+      new THREE.PlaneGeometry(4.2, 4.2),
       new THREE.MeshBasicMaterial({
         map: this.textures.glow,
         color: '#ffe4a8',
         transparent: true,
-        opacity: 0.30,
+        opacity: 0.28,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         fog: false,
@@ -373,7 +362,6 @@ export class HarborScene {
     water.position.set(0, 0, -10);
     this.scene.add(water);
 
-    // Dynamic Firework Water Reflection Pool (subtle extra ripple shimmer right under bursts!)
     for (let i = 0; i < 12; i++) {
       const rm = new THREE.MeshBasicMaterial({
         map: this.textures.glow,
@@ -383,7 +371,7 @@ export class HarborScene {
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
-      const rMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 2.4), rm);
+      const rMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 2.2), rm);
       rMesh.rotation.x = -Math.PI / 2;
       rMesh.position.set(0, 0.05 + i * 0.002, -8.8);
       rMesh.visible = false;
@@ -393,13 +381,12 @@ export class HarborScene {
   }
 
   _buildSuspensionBridgeAndSkyline() {
-    // 1. Sculpted 3D Illuminated Harbor Suspension Bridge (z = -18.5)
     const bridgeZ = -18.5;
     const deck = new THREE.Mesh(new THREE.BoxGeometry(36, 0.28, 1.1), this.mats.steelBridge);
     deck.position.set(0, 2.05, bridgeZ);
     this.scene.add(deck);
 
-    // Twin Art-Deco Steel Bridge Pylon Towers (x = ±5.6)
+    // Twin Art-Deco Steel Bridge Pylons
     [-5.6, 5.6].forEach((tx) => {
       [-0.45, 0.45].forEach((oz) => {
         const col = new THREE.Mesh(new THREE.BoxGeometry(0.42, 6.2, 0.36), this.mats.steelBridge);
@@ -417,7 +404,6 @@ export class HarborScene {
       this.bridgeBulbs.push(beacon);
     });
 
-    // Sweeping Catenary Main Suspension Cable + Warm Amber Bridge Fairy Lights!
     const cablePts = [];
     for (let i = 0; i <= 24; i++) {
       const u = i / 24;
@@ -427,10 +413,8 @@ export class HarborScene {
       cablePts.push(new THREE.Vector3(x, y, bridgeZ));
     }
     const cableCurve = new THREE.CatmullRomCurve3(cablePts);
-    const cable = new THREE.Mesh(new THREE.TubeGeometry(cableCurve, 32, 0.06, 6, false), this.mats.steelBridge);
-    this.scene.add(cable);
+    this.scene.add(new THREE.Mesh(new THREE.TubeGeometry(cableCurve, 32, 0.06, 6, false), this.mats.steelBridge));
 
-    // Side wing cables
     [-1, 1].forEach((s) => {
       const wing = new THREE.CatmullRomCurve3([
         new THREE.Vector3(s * 5.6, 6.0, bridgeZ),
@@ -440,7 +424,6 @@ export class HarborScene {
       this.scene.add(new THREE.Mesh(new THREE.TubeGeometry(wing, 16, 0.055, 6, false), this.mats.steelBridge));
     });
 
-    // Illuminated Golden Necklace Lights along Bridge Cable & Deck
     const bulbGeo = new THREE.SphereGeometry(0.085, 8, 8);
     for (let i = 1; i < 16; i++) {
       const pt = cableCurve.getPoint(i / 16);
@@ -451,42 +434,100 @@ export class HarborScene {
       this.bridgeBulbs.push(b);
     }
 
-    // 2. Sculpted Multi-Layered 3D Harbor City Skyline (z = -24 .. -28)!
+    // Sculpted Multi-Tiered Art-Deco Harbor City Skyline (stepped setbacks + lit crowns + spires!)
     const towers = [
-      { x: -13.0, w: 2.6, h: 6.2, d: 2.2, z: -25.5, spire: false },
-      { x: -10.2, w: 2.2, h: 8.6, d: 2.0, z: -26.0, spire: true },
-      { x: -7.8,  w: 2.4, h: 5.8, d: 2.2, z: -24.8, spire: false },
-      { x: -5.0,  w: 2.1, h: 7.4, d: 2.1, z: -26.4, spire: false },
-      { x: -2.6,  w: 2.3, h: 9.8, d: 2.2, z: -26.8, spire: true },
-      { x: 0.2,   w: 2.6, h: 11.4, d: 2.4, z: -27.4, spire: true }, // Iconic Harbor Observation Needle!
-      { x: 3.0,   w: 2.2, h: 8.2, d: 2.1, z: -26.2, spire: false },
-      { x: 5.5,   w: 2.4, h: 6.8, d: 2.2, z: -25.6, spire: false },
-      { x: 8.2,   w: 2.3, h: 9.1, d: 2.1, z: -26.4, spire: true },
-      { x: 11.0,  w: 2.5, h: 6.4, d: 2.2, z: -25.2, spire: false },
-      { x: 13.6,  w: 2.4, h: 7.2, d: 2.0, z: -26.0, spire: false },
+      { x: -13.0, w: 2.6, h: 6.2, d: 2.2, z: -25.5, tier: false, spire: false },
+      { x: -10.2, w: 2.2, h: 8.6, d: 2.0, z: -26.0, tier: true,  spire: true },
+      { x: -7.8,  w: 2.4, h: 5.8, d: 2.2, z: -24.8, tier: false, spire: false },
+      { x: -4.8,  w: 2.1, h: 7.4, d: 2.1, z: -26.4, tier: true,  spire: false },
+      { x: -2.4,  w: 2.3, h: 9.6, d: 2.2, z: -26.8, tier: true,  spire: true },
+      { x: 0.3,   w: 2.6, h: 11.2, d: 2.4, z: -27.4, tier: true, spire: true }, // Centerpiece Art-Deco Tower!
+      { x: 3.1,   w: 2.2, h: 8.2, d: 2.1, z: -26.2, tier: true,  spire: false },
+      { x: 5.6,   w: 2.4, h: 6.8, d: 2.2, z: -25.6, tier: false, spire: false },
+      { x: 8.2,   w: 2.3, h: 9.1, d: 2.1, z: -26.4, tier: true,  spire: true },
+      { x: 11.0,  w: 2.5, h: 6.4, d: 2.2, z: -25.2, tier: false, spire: false },
+      { x: 13.6,  w: 2.4, h: 7.2, d: 2.0, z: -26.0, tier: false, spire: false },
     ];
     towers.forEach((tw, idx) => {
       const m = this.skylineMats[idx % this.skylineMats.length];
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(tw.w, tw.h, tw.d), m);
-      mesh.position.set(tw.x, tw.h * 0.5 - 0.1, tw.z);
+      const baseH = tw.tier ? tw.h * 0.78 : tw.h;
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(tw.w, baseH, tw.d), m);
+      mesh.position.set(tw.x, baseH * 0.5 - 0.1, tw.z);
       this.scene.add(mesh);
 
+      let topY = baseH;
+      if (tw.tier) {
+        const upperH = tw.h - baseH;
+        const upper = new THREE.Mesh(new THREE.BoxGeometry(tw.w * 0.74, upperH, tw.d * 0.74), m);
+        upper.position.set(tw.x, baseH + upperH * 0.5 - 0.1, tw.z);
+        this.scene.add(upper);
+        // Subtle illuminated brass cornice rim between setback tiers
+        const cornice = new THREE.Mesh(new THREE.BoxGeometry(tw.w * 0.78, 0.12, tw.d * 0.78), this.mats.brass);
+        cornice.position.set(tw.x, baseH - 0.05, tw.z);
+        this.scene.add(cornice);
+        topY = tw.h;
+      }
+
       if (tw.spire) {
-        const crown = new THREE.Mesh(new THREE.BoxGeometry(tw.w * 0.62, 0.75, tw.d * 0.62), this.mats.steelBridge);
-        crown.position.set(tw.x, tw.h + 0.25, tw.z);
+        const crown = new THREE.Mesh(new THREE.BoxGeometry(tw.w * 0.46, 0.65, tw.d * 0.46), this.mats.steelBridge);
+        crown.position.set(tw.x, topY + 0.22, tw.z);
         this.scene.add(crown);
-        const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.10, 1.8, 8), this.mats.brass);
-        needle.position.set(tw.x, tw.h + 1.45, tw.z);
+        const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.095, 1.85, 8), this.mats.brass);
+        needle.position.set(tw.x, topY + 1.42, tw.z);
         this.scene.add(needle);
         const tip = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), idx === 5 ? this.mats.rubyBeacon : this.mats.goldBulb);
-        tip.position.set(tw.x, tw.h + 2.38, tw.z);
+        tip.position.set(tw.x, topY + 2.38, tw.z);
         this.scene.add(tip);
       }
     });
   }
 
+  _buildHarborFerrisWheel() {
+    // Iconic Rotating Illuminated 3D Waterfront Ferris Wheel on the Right Harbor Pier!
+    const fwBase = new THREE.Group();
+    fwBase.position.set(4.55, 0.0, -21.2);
+    this.scene.add(fwBase);
+
+    // Twin A-frame steel legs anchored on the waterfront
+    [-0.9, 0.9].forEach((lx) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 4.6, 8), this.mats.steelBridge);
+      leg.position.set(lx * 0.55, 2.2, 0);
+      leg.rotation.z = lx < 0 ? -0.22 : 0.22;
+      fwBase.add(leg);
+    });
+
+    // Rotating Wheel Hub + Rim + 12 Illuminated Spokes & Champagne Gondolas!
+    this.ferrisWheel = new THREE.Group();
+    this.ferrisWheel.position.set(0, 4.45, 0.18);
+    fwBase.add(this.ferrisWheel);
+
+    const outerRim = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.055, 8, 36), this.mats.brass);
+    this.ferrisWheel.add(outerRim);
+    const innerRim = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.032, 6, 28), this.mats.steelBridge);
+    this.ferrisWheel.add(innerRim);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.26, 14), this.mats.brass);
+    hub.rotation.x = Math.PI / 2;
+    this.ferrisWheel.add(hub);
+
+    const spokeGeo = new THREE.CylinderGeometry(0.022, 0.022, 4.9, 6);
+    const podGeo = new THREE.SphereGeometry(0.14, 10, 8);
+    const podColors = ['#ffea94', '#ff78a8', '#6ee0ff'];
+    for (let i = 0; i < 6; i++) {
+      const sp = new THREE.Mesh(spokeGeo, this.mats.steelBridge);
+      sp.rotation.z = (i / 6) * Math.PI;
+      this.ferrisWheel.add(sp);
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const pm = new THREE.MeshBasicMaterial({ color: podColors[i % 3] });
+      const pod = new THREE.Mesh(podGeo, pm);
+      pod.position.set(Math.cos(a) * 2.45, Math.sin(a) * 2.45, 0.05);
+      this.ferrisWheel.add(pod);
+      this.ferrisLights.push(pm);
+    }
+  }
+
   _buildSightseeingFerries() {
-    // 2 Cute Illuminated Harbor Celebration Ferries cruising calmly across the bay!
     [
       { x: -6.2, z: -11.8, dir: 1, spd: 0.42 },
       { x: 6.6,  z: -14.2, dir: -1, spd: 0.34 },
@@ -512,7 +553,6 @@ export class HarborScene {
   }
 
   _buildMarqueeBarge() {
-    // Floating Art-Deco 3D Harbor Barge carrying the Giant Illuminated "2026" -> "2027" Marquee!
     this.bargeGroup = new THREE.Group();
     this.bargeGroup.position.set(0, 0.04, -5.8);
 
@@ -524,7 +564,6 @@ export class HarborScene {
     rim.position.y = 0.44;
     this.bargeGroup.add(rim);
 
-    // Sculpted Brass Truss Pillars supporting the Marquee Billboard
     [-2.0, 2.0].forEach((px) => {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 1.35, 10), this.mats.brass);
       post.position.set(px, 0.92, 0);
@@ -543,12 +582,10 @@ export class HarborScene {
   }
 
   _buildWaterfrontPierAndMortars() {
-    // Foreground Warm Weathered Cedar Pier Deck (z = 5.0 .. 11.4, y = 1.15)
     const pier = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.36, 6.2), this.mats.pierWood);
     pier.position.set(0, 1.02, 8.2);
     this.scene.add(pier);
 
-    // Brass Safety Rail & Mooring Bollards along Pier Front Edge
     const railBar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 10.6, 10), this.mats.brass);
     railBar.rotation.z = Math.PI / 2;
     railBar.position.set(0, 1.44, 5.10);
@@ -563,7 +600,7 @@ export class HarborScene {
       this.scene.add(cap);
     });
 
-    // Dainty Warm Golden Pier Festoon Fairy Lights draped neatly along the brass railing (zero upper-sky clutter!)
+    // Dainty Warm Golden Pier Festoon Fairy Lights draped neatly along the foreground brass rail
     const railGarland = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-2.45, 1.78, 5.12),
       new THREE.Vector3(-1.22, 1.56, 5.15),
@@ -579,43 +616,41 @@ export class HarborScene {
       this.stringBulbs.push(bulb);
     }
 
-    // ALL 3 SCULPTED GLEAMING BRASS FESTIVAL MORTAR CANNONS proudly framed side-by-side in 9:16!
+    // 3 SCULPTED ART-DECO CEREMONIAL BRASS MORTAR CANNONS with Glowing Salvo Gauge Rings!
+    const barrelGeo = createMortarBarrelGeometry();
     [-1.16, 0, 1.16].forEach((mx) => {
       const base = new THREE.Group();
       base.position.set(mx, 1.24, 5.58);
       base.scale.setScalar(0.76);
 
-      // Dark Walnut Naval Carriage Base + Brass Side Wheels
-      const carriage = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.24, 0.86), this.mats.walnut);
+      const carriage = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.24, 0.88), this.mats.walnut);
       carriage.position.y = 0.14;
       base.add(carriage);
-      [-0.41, 0.41].forEach((wx) => {
+      [-0.42, 0.42].forEach((wx) => {
         const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 14), this.mats.brass);
         wheel.rotation.z = Math.PI / 2;
         wheel.position.set(wx, 0.12, 0.12);
         base.add(wheel);
       });
 
-      // Swiveling Brass Mortar Barrel Pivot!
       const pivot = new THREE.Group();
       pivot.position.set(0, 0.34, 0);
 
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.26, 1.08, 18), this.mats.brass);
-      barrel.position.y = 0.48;
+      const barrel = new THREE.Mesh(barrelGeo, this.mats.brass);
       pivot.add(barrel);
 
-      // Flared ornamental brass muzzle ring
-      const muzzleRing = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.036, 8, 20), this.mats.brass);
-      muzzleRing.rotation.x = Math.PI / 2;
-      muzzleRing.position.y = 1.01;
-      pivot.add(muzzleRing);
-
-      // Decorative dark-navy naval band around barrel belly
-      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.238, 0.248, 0.16, 18), this.mats.bargeHull);
-      band.position.y = 0.42;
+      // Ceremonial deep-navy collar band
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.255, 0.14, 20), this.mats.bargeHull);
+      band.position.y = 0.38;
       pivot.add(band);
 
-      // Muzzle Flash Glow Disc
+      // Glowing Salvo Charge Ring around upper mortar neck (lights up dazzling gold when Triple Salvo is READY!)
+      const gaugeMat = new THREE.MeshBasicMaterial({ color: '#4c76b8' });
+      const gauge = new THREE.Mesh(new THREE.TorusGeometry(0.232, 0.024, 8, 22), gaugeMat);
+      gauge.rotation.x = Math.PI / 2;
+      gauge.position.y = 0.78;
+      pivot.add(gauge);
+
       const flashMat = new THREE.MeshBasicMaterial({
         map: this.textures.glow,
         color: '#ffe888',
@@ -624,8 +659,8 @@ export class HarborScene {
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
-      const flash = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.35), flashMat);
-      flash.position.set(0, 1.08, 0);
+      const flash = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 1.45), flashMat);
+      flash.position.set(0, 1.12, 0);
       pivot.add(flash);
 
       pivot.rotation.x = -0.42;
@@ -636,6 +671,7 @@ export class HarborScene {
         base,
         pivot,
         barrel,
+        gaugeMat,
         flash,
         flashMat,
         x: mx,
@@ -647,40 +683,63 @@ export class HarborScene {
   }
 
   _buildParticleSystems() {
-    // 1. High-Capacity 3D Volumetric Firework Sparks Pool (950 sparkling particles!)
+    // 1. Volumetric 3D Spark Cores + Synchronized 3D Velocity Motion-Streak Ribbons!
     this.spPos = new Float32Array(this.maxSparks * 3);
     this.spCol = new Float32Array(this.maxSparks * 3);
+    this.lnPos = new Float32Array(this.maxSparks * 6);
+    this.lnCol = new Float32Array(this.maxSparks * 6);
+
     for (let i = 0; i < this.maxSparks; i++) {
       this.spPos[i * 3 + 1] = -999;
+      this.lnPos[i * 6 + 1] = -999;
+      this.lnPos[i * 6 + 4] = -999;
       this.sparks.push({
         active: false,
         x: 0, y: -999, z: 0,
         vx: 0, vy: 0, vz: 0,
-        drag: 0.96,
+        drag: 0.95,
         grav: 2.2,
+        streak: 0.14,
         life: 0, maxLife: 1,
         r: 1, g: 0.9, b: 0.5,
         twinkle: Math.random() * 6.28,
       });
     }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(this.spPos, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(this.spCol, 3));
-    const mat = new THREE.PointsMaterial({
+
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(this.spPos, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(this.spCol, 3));
+    const pMat = new THREE.PointsMaterial({
       map: this.textures.spark,
-      size: 0.54,
+      size: 0.52,
       vertexColors: true,
       transparent: true,
       opacity: 0.98,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    this.sparkPoints = new THREE.Points(geo, mat);
+    this.sparkPoints = new THREE.Points(pGeo, pMat);
     this.sparkPoints.frustumCulled = false;
-    this.sparkPoints.renderOrder = 30;
+    this.sparkPoints.renderOrder = 31;
     this.scene.add(this.sparkPoints);
 
-    // 2. 3D Expanding Firework Shockwave Rings Pool
+    // 3D Luminous Motion-Streak Tails (renders authentic drooping hanabi firework ribbons!)
+    const lGeo = new THREE.BufferGeometry();
+    lGeo.setAttribute('position', new THREE.BufferAttribute(this.lnPos, 3));
+    lGeo.setAttribute('color', new THREE.BufferAttribute(this.lnCol, 3));
+    const lMat = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.88,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.sparkLines = new THREE.LineSegments(lGeo, lMat);
+    this.sparkLines.frustumCulled = false;
+    this.sparkLines.renderOrder = 30;
+    this.scene.add(this.sparkLines);
+
+    // 2. Delicate Gossamer Firework Shockwave Rings
     for (let i = 0; i < 12; i++) {
       const rm = new THREE.MeshBasicMaterial({
         color: '#ffe688',
@@ -701,7 +760,6 @@ export class HarborScene {
 
   updateCameraAspect(aspect) {
     this.camera.aspect = aspect;
-    // Frame entire harbor skyline, bridge, barge marquee, all 3 mortars & expansive midnight sky on 390x844 & 360x640!
     const zoom = THREE.MathUtils.clamp(1.16 - (aspect - 0.46) * 0.72, 0.90, 1.18);
     this.baseCamPos.set(0, 3.60 * zoom, 12.1 * zoom);
     this.baseLookAt.set(0, 4.40, -10.0);
@@ -713,7 +771,6 @@ export class HarborScene {
     this.raycaster.setFromCamera(ndc, this.camera);
     const out = new THREE.Vector3();
     this.raycaster.ray.intersectPlane(this.skyPlane, out);
-    // Clamp gracefully inside the open scenic sky above the harbor bridge!
     out.x = THREE.MathUtils.clamp(out.x, -6.2, 6.2);
     out.y = THREE.MathUtils.clamp(out.y, 4.0, 13.8);
     out.z = -9.5;
@@ -735,7 +792,22 @@ export class HarborScene {
     this.shakeTime = Math.max(this.shakeTime, dur);
   }
 
-  // ---- SPAWNING TARGETABLE 3D SKY LANTERNS, STAR CLUSTERS & 2026 ORBS ----
+  getNearestMortarIndex(targetX) {
+    let bestIdx = 1;
+    let bestDist = Infinity;
+    this.mortars.forEach((m, i) => {
+      const d = Math.abs(m.x - targetX * 0.36);
+      if (d < bestDist) { bestDist = d; bestIdx = i; }
+    });
+    return bestIdx;
+  }
+
+  getMortarMuzzleWorld(mIdx) {
+    const m = this.mortars[mIdx % this.mortars.length];
+    return new THREE.Vector3(m.x, 2.08, 5.45);
+  }
+
+  // ---- SPAWNING 3D SKY LANTERNS, STAR CLUSTERS, SHOOTING COMETS & 2026 ORBS ----
 
   spawnTarget(kind = 'lantern', opts = {}) {
     const grp = new THREE.Group();
@@ -765,11 +837,12 @@ export class HarborScene {
           map: this.textures.glow,
           color: SHELL_PALETTES[paletteIdx % SHELL_PALETTES.length].outer,
           transparent: true,
-          opacity: 0.42,
+          opacity: 0.44,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         })
       );
+      halo.position.z = -0.2;
       grp.add(halo);
       radius = 2.05;
     } else if (kind === 'star') {
@@ -789,11 +862,32 @@ export class HarborScene {
           depthWrite: false,
         })
       );
+      halo.position.z = -0.2;
       grp.add(halo);
       radius = 2.25;
       paletteIdx = 0;
+    } else if (kind === 'comet') {
+      // Streaking Golden New Year Shooting Comet target!
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 1), this.mats.cometCore);
+      grp.add(core);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.05, 8, 24), this.mats.starGold);
+      grp.add(ring);
+      const halo = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.2, 3.2),
+        new THREE.MeshBasicMaterial({
+          map: this.textures.glow,
+          color: '#ffda66',
+          transparent: true,
+          opacity: 0.72,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      halo.position.z = -0.2;
+      grp.add(halo);
+      radius = 2.45;
+      paletteIdx = 0;
     } else if (kind === 'digit2026') {
-      // Giant Glowing Final-10-Second "2" "0" "2" "6" Medallion Target (clean Z separation — ZERO z-fighting!)
       const halo = new THREE.Mesh(
         new THREE.PlaneGeometry(3.0, 3.0),
         new THREE.MeshBasicMaterial({
@@ -839,7 +933,7 @@ export class HarborScene {
       digit: opts.digit || '',
       digitIdx: opts.digitIdx ?? 0,
       age: 0,
-      maxAge: kind === 'digit2026' ? 14 : (9.5 + Math.random() * 3.5),
+      maxAge: kind === 'digit2026' ? 14 : (kind === 'comet' ? 5.2 : (9.5 + Math.random() * 3.5)),
       alive: true,
       phase: Math.random() * 6.28,
     };
@@ -854,18 +948,10 @@ export class HarborScene {
     this.targets.length = 0;
   }
 
-  // ---- LAUNCHING 3D BRASS MORTAR ROCKETS ----
+  // ---- LAUNCHING 3D BRASS MORTAR ROCKETS (With Shell Specialty Speeds!) ----
 
-  launchRocketTo(targetPos, paletteIdx = 0, mortarIndex = null, onDetonate = null, shellType = null) {
-    // Pick nearest brass mortar cannon if unspecified
-    let mIdx = mortarIndex;
-    if (mIdx === null) {
-      let bestDist = Infinity;
-      this.mortars.forEach((m, i) => {
-        const d = Math.abs(m.x - targetPos.x * 0.45);
-        if (d < bestDist) { bestDist = d; mIdx = i; }
-      });
-    }
+  launchRocketTo(targetPos, paletteIdx = 0, mortarIndex = null, onDetonate = null, shellType = null, speedMul = 1.0) {
+    const mIdx = mortarIndex !== null ? mortarIndex : this.getNearestMortarIndex(targetPos.x);
     const mortar = this.mortars[mIdx % this.mortars.length];
     mortar.recoil = 1.0;
     mortar.aimYaw = THREE.MathUtils.clamp((targetPos.x - mortar.x) * -0.055, -0.45, 0.45);
@@ -877,26 +963,25 @@ export class HarborScene {
     shell.position.copy(startPos);
     this.scene.add(shell);
 
-    // Muzzle spark burst right at the brass barrel tip!
-    this._emitSparks(startPos, 10, pal.core, 2.2, 0.35, 1.8);
+    this._emitSparks(startPos, 12, pal.core, 2.6, 0.36, 1.8, 0.11);
 
-    const types = ['chrysanthemum', 'willow', 'ring', 'double'];
+    const types = ['chrysanthemum', 'willow', 'ring', 'double', 'heart'];
+    const baseDur = (0.34 + Math.min(0.15, targetPos.y * 0.010)) / Math.max(0.5, speedMul);
     this.rockets.push({
       mesh: shell,
       start: startPos,
       end: targetPos.clone(),
       t: 0,
-      dur: 0.36 + Math.min(0.16, targetPos.y * 0.011),
+      dur: baseDur,
       paletteIdx: paletteIdx % SHELL_PALETTES.length,
       shellType: shellType || types[Math.floor(Math.random() * types.length)],
       onDetonate,
-      trail: [],
     });
   }
 
-  // ---- VOLUMETRIC 3D FIREWORK SHELL EXPLOSIONS ----
+  // ---- VOLUMETRIC 3D FIREWORK SHELL EXPLOSIONS WITH LUMINOUS STREAK RIBBONS ----
 
-  _allocSpark(x, y, z, vx, vy, vz, hex, maxLife, drag = 0.955, grav = 2.0) {
+  _allocSpark(x, y, z, vx, vy, vz, hex, maxLife, drag = 0.955, grav = 2.0, streak = 0.15) {
     const sp = this.sparks[this.sparkCursor];
     this.sparkCursor = (this.sparkCursor + 1) % this.maxSparks;
     const c = new THREE.Color(hex);
@@ -908,9 +993,10 @@ export class HarborScene {
     sp.maxLife = maxLife;
     sp.drag = drag;
     sp.grav = grav;
+    sp.streak = streak;
   }
 
-  _emitSparks(pos, count, hex, spd = 4.5, maxLife = 0.85, grav = 2.2) {
+  _emitSparks(pos, count, hex, spd = 4.5, maxLife = 0.85, grav = 2.2, streak = 0.14) {
     for (let i = 0; i < count; i++) {
       const th = Math.random() * Math.PI * 2;
       const ph = Math.acos(2 * Math.random() - 1);
@@ -923,7 +1009,8 @@ export class HarborScene {
         hex,
         maxLife * (0.7 + Math.random() * 0.5),
         0.94,
-        grav
+        grav,
+        streak
       );
     }
   }
@@ -960,80 +1047,98 @@ export class HarborScene {
 
   explodeShell(pos, paletteIdx = 0, shellType = 'chrysanthemum', scale = 1.0) {
     const pal = SHELL_PALETTES[paletteIdx % SHELL_PALETTES.length];
-    const count = Math.round((shellType === 'willow' ? 76 : 68) * scale);
+    const count = Math.round((shellType === 'willow' ? 84 : 74) * scale);
 
-    if (shellType === 'ring') {
-      // Crisp 3D Tilted Halo Ring + Core Starburst!
-      const tiltX = (Math.random() - 0.5) * 0.7;
-      const tiltY = (Math.random() - 0.5) * 0.7;
+    if (shellType === 'heart') {
+      // Iconic 3D Rose-Gold Heart Firework Bloom!
+      for (let i = 0; i < count; i++) {
+        const t = (i / count) * Math.PI * 2;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+        const spd = 0.42 * scale;
+        this._allocSpark(
+          pos.x, pos.y, pos.z,
+          hx * spd, hy * spd, (Math.random() - 0.5) * 1.2,
+          i % 3 === 0 ? pal.core : pal.outer,
+          1.35 + Math.random() * 0.3,
+          0.946,
+          1.5,
+          0.18
+        );
+      }
+      this._emitSparks(pos, 18, pal.accent, 2.8 * scale, 0.85, 1.4, 0.14);
+    } else if (shellType === 'ring') {
+      const tiltX = (Math.random() - 0.5) * 0.65;
+      const tiltY = (Math.random() - 0.5) * 0.65;
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(tiltX, tiltY, 0));
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2;
-        const spd = (6.2 + (i % 2) * 0.6) * scale;
+        const spd = (6.6 + (i % 2) * 0.65) * scale;
         const v = new THREE.Vector3(Math.cos(a) * spd, Math.sin(a) * spd, 0).applyQuaternion(q);
-        this._allocSpark(pos.x, pos.y, pos.z, v.x, v.y, v.z, i % 3 === 0 ? pal.core : pal.outer, 1.15, 0.945, 1.6);
+        this._allocSpark(pos.x, pos.y, pos.z, v.x, v.y, v.z, i % 3 === 0 ? pal.core : pal.outer, 1.22, 0.945, 1.5, 0.20);
       }
-      this._emitSparks(pos, 22, pal.accent, 3.2 * scale, 0.75, 1.4);
+      this._emitSparks(pos, 22, pal.accent, 3.2 * scale, 0.78, 1.4, 0.15);
     } else if (shellType === 'willow') {
-      // Lush Golden Weeping Willow Cascading Strands!
+      // Lush Drooping Golden Champagne Weeping Willow with LONG glowing comet strands!
       for (let i = 0; i < count; i++) {
         const th = Math.random() * Math.PI * 2;
         const ph = Math.acos(2 * Math.random() - 1);
-        const spd = (4.6 + Math.random() * 2.8) * scale;
+        const spd = (4.8 + Math.random() * 3.0) * scale;
         this._allocSpark(
           pos.x, pos.y, pos.z,
           Math.sin(ph) * Math.cos(th) * spd,
-          Math.cos(ph) * spd + 1.2,
-          Math.sin(ph) * Math.sin(th) * spd * 0.6,
-          i % 4 === 0 ? '#fffbe0' : '#ffcf58',
-          1.65 + Math.random() * 0.45,
-          0.952,
-          3.2
+          Math.cos(ph) * spd + 1.35,
+          Math.sin(ph) * Math.sin(th) * spd * 0.55,
+          i % 4 === 0 ? '#fffbe4' : '#ffcf54',
+          1.78 + Math.random() * 0.45,
+          0.954,
+          3.1,
+          0.26
         );
       }
     } else if (shellType === 'double') {
-      // Dual-Color Concentric Peony!
       for (let i = 0; i < count; i++) {
         const th = Math.random() * Math.PI * 2;
         const ph = Math.acos(2 * Math.random() - 1);
         const isInner = i < count * 0.36;
-        const spd = (isInner ? 3.8 : 7.0) * scale * (0.88 + Math.random() * 0.24);
+        const spd = (isInner ? 4.0 : 7.4) * scale * (0.88 + Math.random() * 0.24);
         this._allocSpark(
           pos.x, pos.y, pos.z,
           Math.sin(ph) * Math.cos(th) * spd,
           Math.cos(ph) * spd,
-          Math.sin(ph) * Math.sin(th) * spd * 0.65,
+          Math.sin(ph) * Math.sin(th) * spd * 0.60,
           isInner ? pal.core : (i % 2 === 0 ? pal.outer : pal.accent),
-          isInner ? 0.95 : 1.35,
+          isInner ? 1.0 : 1.42,
           0.945,
-          2.1
+          2.1,
+          isInner ? 0.14 : 0.22
         );
       }
     } else {
-      // Classic Spherical Chrysanthemum with Fibonacci Distribution!
+      // Classic Spherical Japanese Hanabi Chrysanthemum with Long Radiant Streaks!
       const golden = Math.PI * (3 - Math.sqrt(5));
       for (let i = 0; i < count; i++) {
         const y = 1 - (i / (count - 1)) * 2;
         const r = Math.sqrt(Math.max(0, 1 - y * y));
         const th = golden * i;
-        const spd = (6.4 + Math.random() * 1.6) * scale;
+        const spd = (6.8 + Math.random() * 1.6) * scale;
         this._allocSpark(
           pos.x, pos.y, pos.z,
           Math.cos(th) * r * spd,
           y * spd,
-          Math.sin(th) * r * spd * 0.6,
+          Math.sin(th) * r * spd * 0.55,
           i % 3 === 0 ? pal.core : (i % 3 === 1 ? pal.outer : pal.accent),
-          1.20 + Math.random() * 0.35,
+          1.26 + Math.random() * 0.35,
           0.945,
-          2.2
+          2.1,
+          0.22
         );
       }
     }
 
-    // Dynamic Harbor Lighting Flash + Shockwave Ring + Shimmering Water Reflection!
     this.fireworkLight.position.set(pos.x, pos.y, pos.z + 2.5);
     this.fireworkLight.color.set(pal.outer);
-    this.fireworkFlash = Math.min(1.6, this.fireworkFlash + 0.95 * scale);
+    this.fireworkFlash = Math.min(1.7, this.fireworkFlash + 0.98 * scale);
     this._spawnShockRing(pos, pal.outer, 4.4 * scale);
     this._spawnWaterReflection(pos.x, pal.outer);
     this.triggerShake(0.11 * scale, 0.20);
@@ -1047,9 +1152,9 @@ export class HarborScene {
     const chars = ['2', '0', '2', '7'];
     const baseY = 10.6;
     const z = -9.5;
-    const charSpacing = 1.82;
+    const charSpacing = 1.72;
     const startX = -((chars.length - 1) * charSpacing) * 0.5;
-    const cell = 0.27;
+    const cell = 0.255;
 
     chars.forEach((ch, ci) => {
       const grid = DIGIT_PATTERNS[ch];
@@ -1061,16 +1166,17 @@ export class HarborScene {
             const py = baseY + (3 - r) * cell;
             for (let k = 0; k < 2; k++) {
               this._allocSpark(
-                px + (Math.random() - 0.5) * 0.03,
-                py + (Math.random() - 0.5) * 0.03,
+                px + (Math.random() - 0.5) * 0.025,
+                py + (Math.random() - 0.5) * 0.025,
                 z,
-                (Math.random() - 0.5) * 0.08,
-                0.08 + (Math.random() - 0.5) * 0.06,
-                (Math.random() - 0.5) * 0.04,
-                k === 0 ? '#fffbe2' : (ci === 3 ? '#ff7648' : '#ffd258'),
-                4.2 + Math.random() * 0.6,
+                (Math.random() - 0.5) * 0.07,
+                0.08 + (Math.random() - 0.5) * 0.05,
+                (Math.random() - 0.5) * 0.03,
+                k === 0 ? '#fffce4' : (ci === 3 ? '#ff7446' : '#ffd454'),
+                4.4 + Math.random() * 0.6,
                 0.992,
-                0.05
+                0.04,
+                0.02
               );
             }
           }
@@ -1078,38 +1184,50 @@ export class HarborScene {
       }
     });
 
-    // Flanking twin celebratory golden willows placed cleanly lower/wider so "2027" shines unobstructed!
-    this.explodeShell(new THREE.Vector3(-4.4, 7.6, -9.5), 0, 'willow', 1.12);
-    this.explodeShell(new THREE.Vector3(4.4, 7.6, -9.5), 1, 'double', 1.12);
+    // Flanking twin celebratory golden willow & rose heart bursts framed cleanly below "2027"!
+    this.explodeShell(new THREE.Vector3(-4.3, 7.6, -9.5), 0, 'willow', 1.15);
+    this.explodeShell(new THREE.Vector3(4.3, 7.6, -9.5), 1, 'heart', 1.12);
     this.fireworkLight.position.set(0, 10, -7);
     this.fireworkLight.color.set('#ffe484');
-    this.fireworkFlash = 1.6;
-    this.fovPunch = 3.4;
+    this.fireworkFlash = 1.65;
+    this.fovPunch = 3.5;
     this.triggerShake(0.20, 0.36);
   }
 
   // ---- MAIN 3D SCENE UPDATE ----
 
-  update(dt, time, hype = 0, isMidnight = false) {
+  update(dt, time, hype = 0, isMidnight = false, salvoReady = false) {
     this.hype = THREE.MathUtils.lerp(this.hype, hype, Math.min(1, dt * 4));
     this.isMidnight = isMidnight;
+    this.salvoReady = salvoReady;
     this.fovPunch = THREE.MathUtils.lerp(this.fovPunch, 0, Math.min(1, dt * 6));
 
-    // 1. Animate shimmering midnight harbor water shader & pulse skyline lights with hype / firework flashes!
+    // 1. Animate deep midnight mirror water shader & pulse skyline lights!
     this.fireworkFlash = Math.max(0, this.fireworkFlash - dt * 2.4);
-    this.fireworkLight.intensity = this.fireworkFlash * 7.5;
+    this.fireworkLight.intensity = this.fireworkFlash * 7.8;
     this.mats.water.uniforms.uTime.value = time;
-    this.mats.water.uniforms.uFlash.value = Math.min(1.2, this.fireworkFlash);
+    this.mats.water.uniforms.uFlash.value = Math.min(1.25, this.fireworkFlash);
     this.mats.water.uniforms.uFlashColor.value.copy(this.fireworkLight.color);
     this.mats.water.uniforms.uFlashX.value = THREE.MathUtils.clamp(this.fireworkLight.position.x / 14 + 0.5, 0.1, 0.9);
     this.mats.water.uniforms.uHype.value = this.hype + (isMidnight ? 0.55 : 0);
 
-    const skylineGlow = (isMidnight ? 1.15 : 0.62) + this.hype * 0.42 + this.fireworkFlash * 0.25;
+    const skylineGlow = (isMidnight ? 1.18 : 0.66) + this.hype * 0.42 + this.fireworkFlash * 0.28;
     for (let i = 0; i < this.skylineMats.length; i++) {
       this.skylineMats[i].emissiveIntensity = skylineGlow;
     }
 
-    // 2. Gentle Harbor Barge Bobbing & Sightseeing Ferries Cruising
+    // 2. Rotate Iconic Harbor Ferris Wheel & shimmer its gondolas!
+    if (this.ferrisWheel) {
+      this.ferrisWheel.rotation.z -= dt * (isMidnight ? 0.65 : (0.18 + this.hype * 0.22));
+      if (isMidnight) {
+        const pulse = Math.sin(time * 8) > 0;
+        for (let i = 0; i < this.ferrisLights.length; i++) {
+          this.ferrisLights[i].color.set((i % 2 === 0) === pulse ? '#fff5b0' : '#ff9848');
+        }
+      }
+    }
+
+    // 3. Harbor Barge Bobbing & Sightseeing Ferries Cruising
     this.bargeGroup.position.y = 0.04 + Math.sin(time * 1.4) * 0.05;
     this.bargeGroup.rotation.z = Math.sin(time * 1.1) * 0.014;
 
@@ -1122,19 +1240,24 @@ export class HarborScene {
       f.group.rotation.z = Math.sin(time * 1.8 + f.phase) * 0.025;
     }
 
-    // 3. Brass Mortar Cannons Swivel & Pneumatic Recoil!
+    // 4. Ceremonial Brass Mortar Cannons Swivel, Recoil & Salvo Gauge Glow!
+    const gaugePulse = 0.5 + 0.5 * Math.sin(time * 10);
     for (let i = 0; i < this.mortars.length; i++) {
       const m = this.mortars[i];
       m.recoil = Math.max(0, m.recoil - dt * 4.2);
       m.pivot.rotation.y = THREE.MathUtils.lerp(m.pivot.rotation.y, m.aimYaw, Math.min(1, dt * 12));
       m.pivot.rotation.x = THREE.MathUtils.lerp(m.pivot.rotation.x, m.aimPitch, Math.min(1, dt * 12));
-      m.barrel.position.y = 0.48 - Math.sin(m.recoil * Math.PI) * 0.22;
-      m.flashMat.opacity = Math.max(0, (m.recoil - 0.35) * 1.4);
-      const fs = 1.0 + (1 - m.recoil) * 0.8;
-      m.flash.scale.setScalar(fs);
+      m.barrel.position.y = -Math.sin(m.recoil * Math.PI) * 0.22;
+      m.flashMat.opacity = Math.max(0, (m.recoil - 0.35) * 1.45);
+      m.flash.scale.setScalar(1.0 + (1 - m.recoil) * 0.85);
+      if (salvoReady) {
+        m.gaugeMat.color.set(gaugePulse > 0.5 ? '#fff8b8' : '#ffaa28');
+      } else {
+        m.gaugeMat.color.set('#446ca8');
+      }
     }
 
-    // 4. Update Flying Mortar Rockets & Trigger Detonations!
+    // 5. Update Flying Mortar Rockets & Emit Long Golden Rocket Comet Tails!
     for (let i = this.rockets.length - 1; i >= 0; i--) {
       const rk = this.rockets[i];
       rk.t += dt / rk.dur;
@@ -1151,25 +1274,25 @@ export class HarborScene {
       pos.y += Math.sin(u * Math.PI) * 1.15;
       rk.mesh.position.copy(pos);
 
-      // Emit golden smoking comet tail particles along flight path!
-      if (Math.random() < 0.85) {
+      if (Math.random() < 0.90) {
         const pal = SHELL_PALETTES[rk.paletteIdx];
         this._allocSpark(
-          pos.x + (Math.random() - 0.5) * 0.10,
-          pos.y + (Math.random() - 0.5) * 0.10,
+          pos.x + (Math.random() - 0.5) * 0.08,
+          pos.y + (Math.random() - 0.5) * 0.08,
           pos.z,
-          (Math.random() - 0.5) * 0.6,
-          -0.8 - Math.random() * 0.6,
+          (Math.random() - 0.5) * 0.55,
+          -1.4 - Math.random() * 0.8,
           (Math.random() - 0.5) * 0.4,
           pal.core,
-          0.32,
+          0.34,
           0.92,
-          1.4
+          1.4,
+          0.18
         );
       }
     }
 
-    // 5. Update Drifting 3D Sky Lanterns, Star Clusters & 2026 Orbs!
+    // 6. Update Drifting Sky Lanterns, Star Clusters, Streaking Golden Comets & 2026 Orbs!
     for (let i = this.targets.length - 1; i >= 0; i--) {
       const tg = this.targets[i];
       if (!tg.alive) {
@@ -1178,7 +1301,7 @@ export class HarborScene {
         continue;
       }
       tg.age += dt;
-      if (tg.age >= tg.maxAge || tg.y > 15.2) {
+      if (tg.age >= tg.maxAge || tg.y > 15.2 || Math.abs(tg.x) > 7.5) {
         this.scene.remove(tg.group);
         this.targets.splice(i, 1);
         continue;
@@ -1186,8 +1309,27 @@ export class HarborScene {
       if (tg.kind === 'digit2026') {
         tg.group.position.set(tg.x, tg.y + Math.sin(time * 2.4 + tg.phase) * 0.20, tg.z);
         tg.group.rotation.y = Math.sin(time * 1.6 + tg.phase) * 0.24;
-        const pulse = 1 + Math.sin(time * 5.2 + tg.phase) * 0.08;
-        tg.group.scale.setScalar(pulse);
+        tg.group.scale.setScalar(1 + Math.sin(time * 5.2 + tg.phase) * 0.08);
+      } else if (tg.kind === 'comet') {
+        tg.x += tg.vx * dt;
+        tg.y += tg.vy * dt;
+        tg.group.position.set(tg.x, tg.y, tg.z);
+        tg.group.rotation.z = time * 6.0;
+        tg.group.rotation.y = time * 4.0;
+        // Sparkling golden comet trail behind the streaking comet!
+        if (Math.random() < 0.85) {
+          this._allocSpark(
+            tg.x, tg.y, tg.z,
+            -tg.vx * 0.35 + (Math.random() - 0.5) * 0.6,
+            -tg.vy * 0.35 + (Math.random() - 0.5) * 0.6,
+            0,
+            '#ffe884',
+            0.55,
+            0.94,
+            0.5,
+            0.22
+          );
+        }
       } else {
         tg.x += tg.vx * dt;
         tg.y += tg.vy * dt;
@@ -1200,13 +1342,11 @@ export class HarborScene {
           tg.group.rotation.z = Math.sin(time * 1.8 + tg.phase) * 0.14;
           tg.group.rotation.y = time * 0.6 + tg.phase;
         }
-        // Smooth fade-in scale
-        const sc = Math.min(1, tg.age * 3.5);
-        tg.group.scale.setScalar(sc);
+        tg.group.scale.setScalar(Math.min(1, tg.age * 3.5));
       }
     }
 
-    // 6. Update Shockwave Rings & Shimmering Harbor Water Reflections
+    // 7. Shockwave Rings & Shimmering Water Reflections
     for (let i = 0; i < this.shockRings.length; i++) {
       const r = this.shockRings[i];
       if (r.life <= 0) continue;
@@ -1214,7 +1354,7 @@ export class HarborScene {
       if (r.life <= 0) { r.mesh.visible = false; continue; }
       const u = 1 - r.life;
       r.mesh.scale.setScalar(0.4 + u * r.maxScale);
-      r.mat.opacity = r.life * 0.40;
+      r.mat.opacity = r.life * 0.38;
     }
     for (let i = 0; i < this.waterReflections.length; i++) {
       const r = this.waterReflections[i];
@@ -1223,10 +1363,10 @@ export class HarborScene {
       if (r.life <= 0) { r.mesh.visible = false; continue; }
       const u = 1 - r.life;
       r.mesh.scale.set(1.0 + u * 1.4, 1.0 + u * 0.5, 1.0);
-      r.mat.opacity = r.life * 0.58;
+      r.mat.opacity = r.life * 0.45;
     }
 
-    // 7. Update Volumetric 3D Firework Sparks Physics!
+    // 8. Update Volumetric 3D Firework Sparks + Luminous Motion-Streak LineSegments!
     let spDirty = false;
     for (let i = 0; i < this.maxSparks; i++) {
       const sp = this.sparks[i];
@@ -1236,6 +1376,8 @@ export class HarborScene {
       if (sp.life >= sp.maxLife) {
         sp.active = false;
         this.spPos[i * 3 + 1] = -999;
+        this.lnPos[i * 6 + 1] = -999;
+        this.lnPos[i * 6 + 4] = -999;
         continue;
       }
       const d = Math.pow(sp.drag, dt * 60);
@@ -1247,22 +1389,45 @@ export class HarborScene {
       sp.z += sp.vz * dt;
 
       const u = sp.life / sp.maxLife;
-      const fade = Math.pow(1 - u, 1.35);
-      const twinkle = u > 0.45 ? (0.72 + 0.28 * Math.sin(time * 32 + sp.twinkle)) : 1.0;
+      const fade = Math.pow(1 - u, 1.32);
+      // Strobe glitter crackle twinkle in final 35% of life!
+      const twinkle = u > 0.50 ? (0.62 + 0.38 * Math.sin(time * 36 + sp.twinkle)) : 1.0;
       const lum = fade * twinkle;
-      this.spPos[i * 3] = sp.x;
-      this.spPos[i * 3 + 1] = sp.y;
-      this.spPos[i * 3 + 2] = sp.z;
-      this.spCol[i * 3] = sp.r * lum;
-      this.spCol[i * 3 + 1] = sp.g * lum;
-      this.spCol[i * 3 + 2] = sp.b * lum;
+
+      const i3 = i * 3;
+      this.spPos[i3] = sp.x;
+      this.spPos[i3 + 1] = sp.y;
+      this.spPos[i3 + 2] = sp.z;
+      this.spCol[i3] = sp.r * lum;
+      this.spCol[i3 + 1] = sp.g * lum;
+      this.spCol[i3 + 2] = sp.b * lum;
+
+      // Velocity-stretched glowing motion streak from tail -> head!
+      const i6 = i * 6;
+      const sLen = sp.streak;
+      this.lnPos[i6] = sp.x;
+      this.lnPos[i6 + 1] = sp.y;
+      this.lnPos[i6 + 2] = sp.z;
+      this.lnPos[i6 + 3] = sp.x - sp.vx * sLen;
+      this.lnPos[i6 + 4] = sp.y - sp.vy * sLen;
+      this.lnPos[i6 + 5] = sp.z - sp.vz * sLen;
+
+      // Head bright incandescent -> tail softly fading colored gold!
+      this.lnCol[i6] = sp.r * lum;
+      this.lnCol[i6 + 1] = sp.g * lum;
+      this.lnCol[i6 + 2] = sp.b * lum;
+      this.lnCol[i6 + 3] = sp.r * lum * 0.16;
+      this.lnCol[i6 + 4] = sp.g * lum * 0.16;
+      this.lnCol[i6 + 5] = sp.b * lum * 0.16;
     }
     if (spDirty) {
       this.sparkPoints.geometry.attributes.position.needsUpdate = true;
       this.sparkPoints.geometry.attributes.color.needsUpdate = true;
+      this.sparkLines.geometry.attributes.position.needsUpdate = true;
+      this.sparkLines.geometry.attributes.color.needsUpdate = true;
     }
 
-    // 8. Camera Motion, Gentle Harbor Sway, Rumble Shake & Dynamic FOV Punch
+    // 9. Camera Motion, Gentle Harbor Sway, Rumble Shake & Dynamic FOV Punch
     const targetFov = this.baseFov + this.fovPunch;
     if (Math.abs(this.camera.fov - targetFov) > 0.05) {
       this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, targetFov, Math.min(1, dt * 9));
