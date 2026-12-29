@@ -328,6 +328,23 @@ export class HarborAudio {
     this._playCelesta(t + 0.03, midiToFreq(base), 0.65, 0.18, this.sfxBus);
   }
 
+  playCometShimmer() {
+    this.ensureContext();
+    const t = this.ctx.currentTime;
+    [72, 76, 79, 84, 88].forEach((m, i) => {
+      this._playCelesta(t + i * 0.045, midiToFreq(m), 0.38, 0.11, this.sfxBus);
+    });
+  }
+
+  playCometCatch() {
+    this.ensureContext();
+    const t = this.ctx.currentTime;
+    this.playFireworkBurst(8, true);
+    [60, 67, 72, 76, 79].forEach((m, i) => {
+      this._playBrass(t + i * 0.03, midiToFreq(m), 0.45, 0.11, this.sfxBus);
+    });
+  }
+
   playCountdownBell(secLeft) {
     this.ensureContext();
     const t = this.ctx.currentTime;
