@@ -15,7 +15,7 @@ function createNoise(seed = 2027) {
   };
 }
 
-// 1. Velvet Twilight-to-Midnight Harbor Sky Backdrop (1024x768 matching 76x56 aspect — crisp pinpoint stars!)
+// 1. Velvet Midnight-Indigo-to-Champagne-Horizon Harbor Sky (1024x768 exact aspect — crisp pinpoint stars!)
 function createSkyBackdropTexture() {
   const w = 1024;
   const h = 768;
@@ -23,49 +23,59 @@ function createSkyBackdropTexture() {
   const ctx = c.getContext('2d');
 
   const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0.00, '#070f28');
-  g.addColorStop(0.30, '#0f1e46');
-  g.addColorStop(0.58, '#1e2c5c');
-  g.addColorStop(0.78, '#3f305a');
-  g.addColorStop(0.91, '#7a4856');
-  g.addColorStop(1.00, '#b56e52');
+  g.addColorStop(0.00, '#050b1f');
+  g.addColorStop(0.28, '#0c183c');
+  g.addColorStop(0.56, '#1a2756');
+  g.addColorStop(0.76, '#362954');
+  g.addColorStop(0.90, '#6e3f52');
+  g.addColorStop(1.00, '#a8644c');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
 
-  // Soft warm ambient glow behind the central bay skyline
-  const glow = ctx.createRadialGradient(w * 0.5, h * 0.90, 20, w * 0.5, h * 0.90, w * 0.45);
-  glow.addColorStop(0, 'rgba(255, 188, 114, 0.36)');
-  glow.addColorStop(0.5, 'rgba(208, 114, 92, 0.14)');
-  glow.addColorStop(1, 'rgba(18, 28, 66, 0)');
+  // Warm glowing city haze rising gently behind the harbor skyline
+  const glow = ctx.createRadialGradient(w * 0.5, h * 0.90, 20, w * 0.5, h * 0.90, w * 0.46);
+  glow.addColorStop(0, 'rgba(255, 190, 118, 0.42)');
+  glow.addColorStop(0.5, 'rgba(202, 112, 92, 0.16)');
+  glow.addColorStop(1, 'rgba(14, 24, 58, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
 
-  // Soft moonlit evening cloud wisps
+  // Subtle silk twilight cloud bands
   const rng = createNoise(2027);
   for (let i = 0; i < 12; i++) {
     const cx = rng() * w;
     const cy = h * (0.28 + rng() * 0.44);
-    const rx = 80 + rng() * 140;
-    const ry = 10 + rng() * 18;
+    const rx = 85 + rng() * 145;
+    const ry = 9 + rng() * 16;
     const cg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
-    cg.addColorStop(0, 'rgba(255, 224, 188, 0.065)');
-    cg.addColorStop(1, 'rgba(255, 224, 188, 0)');
+    cg.addColorStop(0, 'rgba(255, 224, 190, 0.06)');
+    cg.addColorStop(1, 'rgba(255, 224, 190, 0)');
     ctx.fillStyle = cg;
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Crisp round pinpoint starfield in upper twilight sky
-  for (let i = 0; i < 190; i++) {
+  // Crisp round pinpoint starfield + delicate 4-point diamond glints on bright stars
+  for (let i = 0; i < 210; i++) {
     const sx = rng() * w;
     const sy = rng() * h * 0.68;
-    const r = 0.8 + rng() * 1.5;
-    const a = 0.38 + rng() * 0.62;
-    ctx.fillStyle = rng() > 0.3 ? `rgba(255, 249, 230, ${a})` : `rgba(188, 228, 255, ${a})`;
+    const r = 0.7 + rng() * 1.4;
+    const a = 0.35 + rng() * 0.65;
+    ctx.fillStyle = rng() > 0.28 ? `rgba(255, 249, 232, ${a})` : `rgba(182, 226, 255, ${a})`;
     ctx.beginPath();
     ctx.arc(sx, sy, r, 0, Math.PI * 2);
     ctx.fill();
+    if (i < 18) {
+      ctx.strokeStyle = `rgba(255, 248, 224, ${a * 0.55})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx - 5, sy);
+      ctx.lineTo(sx + 5, sy);
+      ctx.moveTo(sx, sy - 5);
+      ctx.lineTo(sx, sy + 5);
+      ctx.stroke();
+    }
   }
 
   const tex = new THREE.CanvasTexture(c);
@@ -73,48 +83,64 @@ function createSkyBackdropTexture() {
   return tex;
 }
 
-// 2. Warm Illuminated Harbor City Skyscraper Facade Texture!
+// 2. Refined High-Resolution Art-Deco Skyscraper Curtain-Wall Facade (256x512 — slim luxury windows, zero blocky squares!)
 function createBuildingWindowsTexture(seed = 101) {
-  const w = 128;
-  const h = 256;
+  const w = 256;
+  const h = 512;
   const c = makeCanvas(w, h);
   const ctx = c.getContext('2d');
   const rng = createNoise(seed);
 
-  // Deep architectural slate-indigo building facade
-  ctx.fillStyle = '#151e34';
+  // Subtle architectural vertical façade gradient (rich midnight slate-indigo)
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#182442');
+  bg.addColorStop(0.55, '#101830');
+  bg.addColorStop(1, '#080e1f');
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle vertical architectural mullions
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-  for (let x = 0; x < w; x += 16) {
-    ctx.fillRect(x, 0, 2, h);
+  // Vertical Art-Deco stone pilasters
+  ctx.fillStyle = 'rgba(130, 160, 215, 0.08)';
+  for (let x = 0; x < w; x += 32) {
+    ctx.fillRect(x, 0, 4, h);
   }
 
-  // Warm golden, champagne, honey & soft coral illuminated NYE apartment/office windows!
-  const cols = 6;
-  const rows = 14;
-  const padX = 8;
-  const padY = 10;
+  // Fine slim architectural office & penthouse windows (10 cols x 28 floors!)
+  const cols = 10;
+  const rows = 28;
+  const padX = 14;
+  const padY = 18;
   const cw = (w - padX * 2) / cols;
   const rh = (h - padY * 2) / rows;
-  const palette = ['#ffe494', '#ffd070', '#fff2c4', '#ffad72', '#a8d8ff'];
+  const palette = ['#ffea9e', '#ffd478', '#fff4cc', '#ffb678', '#b8e0ff'];
 
   for (let r = 0; r < rows; r++) {
+    // Cozy warm terrace / mechanical floor divider every 9 floors
+    if (r === 8 || r === 18) {
+      ctx.fillStyle = 'rgba(255, 224, 154, 0.14)';
+      ctx.fillRect(padX, padY + r * rh + 4, w - padX * 2, 4);
+      continue;
+    }
+    const rowActivity = 0.25 + rng() * 0.55;
     for (let col = 0; col < cols; col++) {
-      if (rng() < 0.56) {
+      if (rng() < rowActivity) {
         const px = padX + col * cw + 3;
-        const py = padY + r * rh + 3;
+        const py = padY + r * rh + 3.5;
         ctx.fillStyle = palette[Math.floor(rng() * palette.length)];
-        ctx.globalAlpha = 0.55 + rng() * 0.45;
-        ctx.fillRect(px, py, cw - 6, rh - 6);
+        ctx.globalAlpha = 0.45 + rng() * 0.55;
+        ctx.fillRect(px, py, cw - 6, rh - 7.5);
       }
     }
   }
   ctx.globalAlpha = 1;
 
+  // Warm illuminated Art-Deco penthouse crown trim band at top
+  ctx.fillStyle = 'rgba(255, 226, 146, 0.42)';
+  ctx.fillRect(8, 8, w - 16, 6);
+
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
   return tex;
 }
 
@@ -126,17 +152,17 @@ function createPierWoodTexture() {
   const ctx = c.getContext('2d');
   const rng = createNoise(8812);
 
-  ctx.fillStyle = '#3a2418';
+  ctx.fillStyle = '#2c1a10';
   ctx.fillRect(0, 0, w, h);
 
   const planks = 8;
   const ph = h / planks;
   for (let r = 0; r < planks; r++) {
-    const shade = 0.84 + rng() * 0.28;
-    ctx.fillStyle = `rgb(${Math.floor(112 * shade)}, ${Math.floor(72 * shade)}, ${Math.floor(46 * shade)})`;
+    const shade = 0.82 + rng() * 0.28;
+    ctx.fillStyle = `rgb(${Math.floor(104 * shade)}, ${Math.floor(64 * shade)}, ${Math.floor(40 * shade)})`;
     ctx.fillRect(0, r * ph + 2, w, ph - 4);
-    for (let g = 0; g < 16; g++) {
-      ctx.fillStyle = rng() > 0.5 ? 'rgba(255, 224, 180, 0.06)' : 'rgba(26, 12, 6, 0.14)';
+    for (let g = 0; g < 18; g++) {
+      ctx.fillStyle = rng() > 0.5 ? 'rgba(255, 224, 180, 0.06)' : 'rgba(20, 10, 5, 0.16)';
       ctx.fillRect(0, r * ph + 3 + rng() * (ph - 6), w, 2);
     }
   }
@@ -149,36 +175,8 @@ function createPierWoodTexture() {
   return tex;
 }
 
-// 4. Water Surface Ripple Bump Map (makes moonlight & firework reflections shimmer organically!)
-function createWaterBumpTexture() {
-  const size = 256;
-  const c = makeCanvas(size, size);
-  const ctx = c.getContext('2d');
-  const rng = createNoise(9901);
-
-  ctx.fillStyle = '#808080';
-  ctx.fillRect(0, 0, size, size);
-
-  for (let i = 0; i < 220; i++) {
-    const x = rng() * size;
-    const y = rng() * size;
-    const rw = 16 + rng() * 44;
-    const rh = 2.5 + rng() * 4.5;
-    ctx.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.22)';
-    ctx.beginPath();
-    ctx.ellipse(x, y, rw, rh, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(7, 5);
-  return tex;
-}
-
-// 5. Ribbed Glowing Paper Sky Lantern Texture
-function createLanternTexture(topHex = '#ffe7a2', midHex = '#ff9d48', botHex = '#d43a3a') {
+// 4. Ribbed Glowing Paper Sky Lantern Texture
+function createLanternTexture(topHex = '#ffeaa8', midHex = '#ffa242', botHex = '#d83834') {
   const w = 128;
   const h = 128;
   const c = makeCanvas(w, h);
@@ -191,8 +189,7 @@ function createLanternTexture(topHex = '#ffe7a2', midHex = '#ff9d48', botHex = '
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
 
-  // Delicate bamboo ribs
-  ctx.strokeStyle = 'rgba(72, 24, 14, 0.28)';
+  ctx.strokeStyle = 'rgba(72, 22, 12, 0.26)';
   ctx.lineWidth = 2;
   for (let x = 0; x <= w; x += 16) {
     ctx.beginPath();
@@ -207,8 +204,7 @@ function createLanternTexture(topHex = '#ffe7a2', midHex = '#ff9d48', botHex = '
     ctx.stroke();
   }
 
-  // Gold decorative trim band
-  ctx.fillStyle = 'rgba(255, 232, 148, 0.65)';
+  ctx.fillStyle = 'rgba(255, 236, 156, 0.72)';
   ctx.fillRect(0, 12, w, 5);
   ctx.fillRect(0, h - 18, w, 5);
 
@@ -217,7 +213,7 @@ function createLanternTexture(topHex = '#ffe7a2', midHex = '#ff9d48', botHex = '
   return tex;
 }
 
-// 6. Live Dynamic Art-Deco 3D Harbor Barge Marquee ("GOODBYE 2026" -> "10..9..8.." -> "★ HAPPY 2027 ★")!
+// 5. Live Dynamic Art-Deco 3D Harbor Barge Marquee ("2026" -> "10..9..8.." -> "★ HAPPY 2027 ★")
 export function createHarborMarqueeCanvas() {
   const w = 512;
   const h = 192;
@@ -226,50 +222,62 @@ export function createHarborMarqueeCanvas() {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
 
-  const draw = (mainText = '2026', subText = 'TAP SKY TO LAUNCH', celebratory = false) => {
-    // Rich dark midnight-velvet Art-Deco marquee backdrop
+  const draw = (mainText = '2026', subText = 'COUNTDOWN TO 2027', celebratory = false) => {
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     if (celebratory) {
-      bg.addColorStop(0, '#3a1e0a');
-      bg.addColorStop(1, '#1a1228');
+      bg.addColorStop(0, '#3e1e08');
+      bg.addColorStop(1, '#18102c');
     } else {
-      bg.addColorStop(0, '#121d3a');
-      bg.addColorStop(1, '#0b1226');
+      bg.addColorStop(0, '#101a38');
+      bg.addColorStop(1, '#081024');
     }
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Art-Deco double brushed-gold border
-    ctx.strokeStyle = celebratory ? '#fff08c' : '#f2c464';
+    // Art-Deco sunburst rays softly behind the celebratory 2027!
+    if (celebratory) {
+      ctx.save();
+      ctx.translate(w * 0.5, h * 0.56);
+      ctx.fillStyle = 'rgba(255, 212, 92, 0.08)';
+      for (let i = 0; i < 16; i++) {
+        ctx.rotate((Math.PI * 2) / 16);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-14, -260);
+        ctx.lineTo(14, -260);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    ctx.strokeStyle = celebratory ? '#fff296' : '#f2c464';
     ctx.lineWidth = 8;
     ctx.strokeRect(8, 8, w - 16, h - 16);
     ctx.strokeStyle = celebratory ? '#ffbe44' : 'rgba(242, 196, 100, 0.45)';
     ctx.lineWidth = 2.5;
     ctx.strokeRect(20, 20, w - 40, h - 40);
 
-    // Warm marquee perimeter light bulbs!
     for (let x = 28; x <= w - 28; x += 28) {
       [14, h - 14].forEach((by) => {
-        ctx.fillStyle = celebratory ? '#fff8b8' : '#ffe494';
+        ctx.fillStyle = celebratory ? '#fffac2' : '#ffe494';
         ctx.beginPath();
         ctx.arc(x, by, 4.2, 0, Math.PI * 2);
         ctx.fill();
       });
     }
 
-    // Top subtitle kicker
-    ctx.fillStyle = celebratory ? '#ffe98a' : '#b8d6ff';
+    ctx.fillStyle = celebratory ? '#ffea8c' : '#b8d6ff';
     ctx.font = '800 20px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(subText, w * 0.5, 48);
 
-    // Giant Illuminated Main Year / Countdown Typography
     ctx.save();
     ctx.shadowColor = celebratory ? '#ffbe38' : '#ff9848';
-    ctx.shadowBlur = celebratory ? 24 : 14;
-    ctx.fillStyle = celebratory ? '#fff9d6' : '#ffe89c';
-    ctx.font = celebratory ? '900 92px Georgia, serif' : '900 88px Georgia, serif';
+    ctx.shadowBlur = celebratory ? 26 : 14;
+    ctx.fillStyle = celebratory ? '#fffbe0' : '#ffea9e';
+    ctx.font = '900 90px Georgia, serif';
     ctx.fillText(mainText, w * 0.5, 118);
     ctx.restore();
 
@@ -280,7 +288,7 @@ export function createHarborMarqueeCanvas() {
   return { tex, draw };
 }
 
-// 7. Crisp Starburst Firework Particle Texture (Radiant core + subtle 4-point diffraction star!)
+// 6. Razor-Sharp Incandescent Firework Spark Core + Crisp 4-Point Diffraction Glint
 function createFireworkSparkTexture() {
   const size = 64;
   const c = makeCanvas(size, size);
@@ -288,22 +296,21 @@ function createFireworkSparkTexture() {
   const cx = size * 0.5;
   const cy = size * 0.5;
 
-  const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 30);
+  const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 28);
   g.addColorStop(0.0, 'rgba(255,255,255,1.0)');
-  g.addColorStop(0.24, 'rgba(255,250,235,0.92)');
-  g.addColorStop(0.55, 'rgba(255,230,190,0.28)');
+  g.addColorStop(0.20, 'rgba(255,252,240,0.96)');
+  g.addColorStop(0.46, 'rgba(255,234,194,0.34)');
   g.addColorStop(1.0, 'rgba(255,200,150,0.0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
 
-  // Delicate 4-point star lens flare glint
-  ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.82)';
   ctx.lineWidth = 2.0;
   ctx.beginPath();
-  ctx.moveTo(cx - 22, cy);
-  ctx.lineTo(cx + 22, cy);
-  ctx.moveTo(cx, cy - 22);
-  ctx.lineTo(cx, cy + 22);
+  ctx.moveTo(cx - 24, cy);
+  ctx.lineTo(cx + 24, cy);
+  ctx.moveTo(cx, cy - 24);
+  ctx.lineTo(cx, cy + 24);
   ctx.stroke();
 
   const tex = new THREE.CanvasTexture(c);
@@ -311,14 +318,14 @@ function createFireworkSparkTexture() {
   return tex;
 }
 
-// 8. Soft Radial Halo Texture (for warm water firework reflections & mortar muzzle flash!)
+// 7. Soft Radial Halo Texture
 function createSoftGlowTexture() {
   const size = 128;
   const c = makeCanvas(size, size);
   const ctx = c.getContext('2d');
   const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
   g.addColorStop(0.0, 'rgba(255,255,255,0.95)');
-  g.addColorStop(0.35, 'rgba(255,244,210,0.48)');
+  g.addColorStop(0.35, 'rgba(255,244,210,0.46)');
   g.addColorStop(0.75, 'rgba(255,210,140,0.12)');
   g.addColorStop(1.0, 'rgba(255,180,100,0.0)');
   ctx.fillStyle = g;
@@ -328,11 +335,11 @@ function createSoftGlowTexture() {
   return tex;
 }
 
-// 9. Warm New Year's Eve Harbor Gala PMREM Environment (Specular brass mortars & shimmering bay water!)
+// 8. Warm New Year's Eve Harbor Gala PMREM Environment
 function createHarborEnvMap(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const s = new THREE.Scene();
-  s.background = new THREE.Color('#131d3b');
+  s.background = new THREE.Color('#0f1834');
 
   const warmHorizon = new THREE.Mesh(
     new THREE.PlaneGeometry(16, 6),
@@ -370,7 +377,6 @@ export function createHarborTextures(renderer) {
     buildingB: createBuildingWindowsTexture(2027),
     buildingC: createBuildingWindowsTexture(7712),
     pierWood: createPierWoodTexture(),
-    waterBump: createWaterBumpTexture(),
     lanternGold: createLanternTexture('#fff5c0', '#ffae42', '#d84e26'),
     lanternRose: createLanternTexture('#ffe0ea', '#ff6492', '#b81e56'),
     lanternCyan: createLanternTexture('#dcffff', '#44d6ff', '#1668b8'),
