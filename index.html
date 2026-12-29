@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0c1736" />
-  <title>MIDNIGHT SPARK '27 · 3D New Year's Eve Firework Countdown</title>
+  <title>MIDNIGHT SPARK '27 · 3D New Year's Eve Sparkler &amp; Ball Drop</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="state-ready">
@@ -16,12 +16,12 @@
     <header id="hud-top">
       <div id="hud-left">
         <div id="hud-score">0</div>
-        <div id="hud-sub">SCORE · 2026→27</div>
+        <div id="hud-sub">CRYSTAL <span id="hud-crystal-pct">0%</span></div>
       </div>
 
       <div id="hud-clock-pill" aria-live="polite">
         <span class="clock-dot"></span>
-        <span id="hud-clock">00:36</span>
+        <span id="hud-clock">00:38</span>
       </div>
 
       <button id="btn-sound" type="button" aria-label="Toggle Sound" title="Toggle Sound">
@@ -38,30 +38,33 @@
       </button>
     </header>
 
-    <!-- COMPACT TOP-LEFT CHAIN BADGE & TOP-RIGHT OBJECTIVE PILL -->
+    <!-- COMPACT TOP-LEFT CONSTELLATION BADGE & TOP-RIGHT LIVE MANIFEST / GOAL PILL -->
     <div id="hud-chain" aria-live="polite">
-      <span id="chain-num">2</span>x <span class="chain-lbl">CHAIN</span>
+      <span id="chain-num">3</span>★ <span class="chain-lbl">LINK</span>
     </div>
 
     <div id="hud-goal-pill" aria-live="polite">
-      <span id="goal-text">CHAIN LANTERNS FOR SALVO!</span>
+      <span id="goal-text">DRAG ★ TO LINK · TAP CLOUDS!</span>
     </div>
 
     <!-- CENTER COUNTDOWN / PHASE CALLOUT TOAST -->
-    <div id="phase-toast" aria-live="polite">FINAL 10s · BLAST 2026!</div>
+    <div id="phase-toast" aria-live="polite">FINAL 10s · SLICE 2·0·2·6!</div>
 
-    <!-- OPEN-AND-PLAY READY OVERLAY (Live 3D Twilight Harbor visible immediately!) -->
+    <!-- ENCORE SKY-DRAWING BANNER -->
+    <div id="encore-banner" aria-live="polite">✦ DRAW CUSTOM 2027 FIREWORKS IN THE SKY!</div>
+
+    <!-- OPEN-AND-PLAY READY OVERLAY (Live 3D Twilight Harbor & Crystal Ball Spire visible immediately!) -->
     <section id="ready-ui" aria-label="Start New Year Countdown">
       <div id="ready-title-wrap">
         <div class="eyebrow">NEW YEAR'S EVE · 2026 → 2027</div>
         <h1 class="game-title">MIDNIGHT SPARK '27</h1>
-        <p class="game-sub">Tap Sky · Chain Fireworks · Blast 2026 → 2027</p>
+        <p class="game-sub">Drag Wish Stars to Link · Blast or Circle 2026 Clouds</p>
       </div>
 
       <div id="ready-dock">
         <div class="ready-best-row" id="ready-best-row">
           <span class="best-lbl">BEST SHOW</span>
-          <span id="ready-best-val">—</span>
+          <span id="ready-best-val">FIRST SHOW</span>
         </div>
         <button id="btn-start" type="button">
           <span class="btn-star">✦</span>
@@ -70,8 +73,8 @@
       </div>
     </section>
 
-    <!-- BOTTOM SHELL SELECTOR + TRIPLE SALVO CHARGE BAR -->
-    <nav id="mortar-dock" aria-label="Firework Shell Controls">
+    <!-- BOTTOM SPARKLER THEME + 3D CRYSTAL BALL SURGE BAR -->
+    <nav id="mortar-dock" aria-label="Sparkler Theme and Crystal Ball Surge">
       <div id="shell-row">
         <button class="shell-btn active" data-pal="0" type="button">
           <span class="swatch gold"></span>
@@ -81,30 +84,57 @@
         <button class="shell-btn" data-pal="1" type="button">
           <span class="swatch rose"></span>
           <span>ROSE</span>
-          <span class="shell-tag">WIDE ♥</span>
+          <span class="shell-tag">HEART ♥</span>
         </button>
         <button class="shell-btn" data-pal="2" type="button">
           <span class="swatch sapphire"></span>
           <span>SKY</span>
-          <span class="shell-tag">SNIPER</span>
+          <span class="shell-tag">RING ✦</span>
         </button>
         <button id="btn-salvo" type="button" disabled>
           <span id="salvo-fill"></span>
-          <span id="salvo-label">SALVO 0%</span>
+          <span id="salvo-label">SURGE 0%</span>
         </button>
       </div>
     </nav>
 
-    <!-- 2027 NEW YEAR POSTCARD RESULT CARD (Bottom-pinned so Giant 2027 Fireworks & Barge shine!) -->
-    <section id="reveal-card" aria-label="Happy 2027 Show Result">
+    <!-- ENCORE SKY-DRAWING BOTTOM CONTROLS -->
+    <nav id="encore-dock" aria-label="Encore Sky Drawing Controls">
+      <div id="encore-row">
+        <button class="shell-btn encore-pal active" data-pal="0" type="button"><span class="swatch gold"></span><span>GOLD</span></button>
+        <button class="shell-btn encore-pal" data-pal="1" type="button"><span class="swatch rose"></span><span>ROSE</span></button>
+        <button class="shell-btn encore-pal" data-pal="2" type="button"><span class="swatch sapphire"></span><span>SKY</span></button>
+        <button id="btn-encore-card" class="action-btn secondary encore-mini" type="button">CARD</button>
+        <button id="btn-encore-replay" class="action-btn primary encore-mini" type="button">REPLAY</button>
+      </div>
+    </nav>
+
+    <!-- PERSONALIZED 2027 MANIFEST POSTCARD RESULT CARD -->
+    <section id="reveal-card" aria-label="Happy 2027 Personalized Postcard">
       <div id="reveal-head">
         <div id="reveal-rank">S</div>
         <div id="reveal-titles">
           <div id="reveal-heading-row">
-            <div id="reveal-heading">HAPPY 2027!</div>
+            <div id="reveal-heading">2027 · GOLDEN HORIZON</div>
             <span id="reveal-best-badge" class="hidden">NEW BEST!</span>
           </div>
-          <div id="reveal-fortune">Golden Horizon · Bold sparks light your year ahead.</div>
+          <div id="reveal-fortune">Bold sparks &amp; clear skies light your year ahead.</div>
+        </div>
+      </div>
+
+      <!-- PERSONALIZED 2027 WISHES & LEFT IN 2026 RECAP -->
+      <div id="reveal-manifest">
+        <div class="manifest-row">
+          <span class="manifest-tag wish">2027 WISHES</span>
+          <div id="manifest-wishes" class="manifest-chips">
+            <span class="wish-chip">★ TRAVEL</span>
+            <span class="wish-chip">★ WEALTH</span>
+            <span class="wish-chip">★ LOVE</span>
+          </div>
+        </div>
+        <div class="manifest-row">
+          <span class="manifest-tag bye">LEFT IN 2026</span>
+          <div id="manifest-bye" class="manifest-bye-text">MONDAYS · BILLS · BURNOUT</div>
         </div>
       </div>
 
@@ -114,18 +144,18 @@
           <span id="stat-score" class="stat-val">0</span>
         </div>
         <div class="stat-cell">
-          <span class="stat-lbl">MAX CHAIN</span>
-          <span id="stat-chain" class="stat-val">0x</span>
+          <span class="stat-lbl">BEST LINK</span>
+          <span id="stat-chain" class="stat-val">3★</span>
         </div>
         <div class="stat-cell">
-          <span class="stat-lbl">2026 SEND-OFF</span>
+          <span class="stat-lbl">2026 CLEARED</span>
           <span id="stat-sendoff" class="stat-val">4/4</span>
         </div>
       </div>
 
       <div id="reveal-actions">
         <button id="btn-replay" class="action-btn primary" type="button">PLAY AGAIN</button>
-        <button id="btn-encore" class="action-btn secondary" type="button">✦ FIRE ENCORE</button>
+        <button id="btn-encore" class="action-btn secondary" type="button">✦ DRAW ENCORE</button>
       </div>
     </section>
   </main>
